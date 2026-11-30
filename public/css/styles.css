@@ -694,6 +694,16 @@ a:hover { text-decoration-thickness: 2px; }
 .projects-empty-title { font-family: var(--font-display); font-size: var(--fs-md); font-weight: 650; }
 .projects-empty-hint { margin-top: 4px; color: var(--muted); }
 .personal-project .project-title { overflow-wrap: anywhere; }
+/* Logros técnicos dentro de una tarjeta de proyecto */
+.project-points { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.project-points li {
+  position: relative; padding-left: 18px;
+  color: var(--muted); font-size: var(--fs-sm); line-height: 1.5;
+}
+.project-points li::before {
+  content: ""; position: absolute; left: 0; top: .55em;
+  width: 6px; height: 6px; border-radius: 2px; background: var(--accent);
+}
 /* Tarjetas personales: misma estructura en todas (ícono y estado arriba,
    enlace fijo al pie) para que queden alineadas aunque cambie el contenido */
 .personal-project .project-body { flex: 1; display: flex; flex-direction: column; align-items: stretch; }

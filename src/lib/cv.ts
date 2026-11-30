@@ -48,9 +48,12 @@ export const cvSchema = z.object({
       tipo: nonEmpty,
       titulo: nonEmpty,
       descripcion: nonEmpty,
+      /** Lo que destaca técnicamente (2-4 puntos) */
+      logros: z.array(nonEmpty).min(1),
       /** Aclaración breve, p. ej. "Repositorio privado" */
       nota: nonEmpty.optional(),
       repo: z.url().optional(),
+      demo: z.url().optional(),
       tecnologias: z.array(nonEmpty).min(1),
     }),
   ).min(1),
@@ -166,7 +169,7 @@ const sources: Record<Lang, CV> = {
 function checkParity(a: CV, b: CV) {
   const shape = (cv: CV) =>
     JSON.stringify({
-      proyectos: cv.proyectos.map((p) => [p.id, p.estado, p.tecnologias, !!p.repo]),
+      proyectos: cv.proyectos.map((p) => [p.id, p.estado, p.tecnologias, !!p.repo, p.logros.length]),
       experiencia: cv.experiencia.map((j) => [j.inicio, j.fin, j.logros.length, j.tecnologias]),
       tecnologias: cv.tecnologias.map((g) => [g.id, g.items.map((i) => i.icono)]),
       competencias: cv.competencias.map((c) => c.icono),

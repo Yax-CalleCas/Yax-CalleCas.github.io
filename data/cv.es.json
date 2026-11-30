@@ -2,11 +2,11 @@
   "lang": "es",
   "meta": {
     "title": "Yaxon Paul Calle Castillo | Desarrollo de Software Full-Stack",
-    "description": "Portafolio de Yaxon Paul Calle Castillo, estudiante de Ingeniería de Sistemas en Cibertec y practicante de desarrollo de software. Java, Spring Boot, Angular, React y Android.",
-    "ogDescription": "Java, Spring Boot, Angular, React y Android: APIs REST, aplicaciones móviles y bases de datos relacionales. Piura, Perú.",
+    "description": "Portafolio de Yaxon Paul Calle Castillo, desarrollador full-stack en Piura, Perú. Java, Spring Boot, PostgreSQL, Angular, Android e iOS.",
+    "ogDescription": "Java, Spring Boot, PostgreSQL, Angular e iOS: APIs REST, sistemas de gestión y apps móviles. Piura, Perú.",
     "ogImageAlt": "Yaxon Paul Calle Castillo, desarrollo de software full-stack",
     "cvTitle": "CV | Yaxon Paul Calle Castillo",
-    "cvDescription": "Currículum de Yaxon Paul Calle Castillo, estudiante de Ingeniería de Sistemas y practicante de desarrollo de software en Piura, Perú."
+    "cvDescription": "Currículum de Yaxon Paul Calle Castillo, desarrollador full-stack en Piura, Perú."
   },
   "persona": {
     "nombre": "Yaxon Paul Calle Castillo",
@@ -15,18 +15,18 @@
     "stack": [
       "Java",
       "Spring Boot",
-      "Angular",
-      "React",
-      "Android",
       "PostgreSQL",
-      "REST API"
+      "Angular",
+      "Android",
+      "iOS",
+      "Docker"
     ],
     "frasesHero": [
       "Desarrollador Full-Stack",
       "APIs REST con Spring Boot",
-      "Apps Android con Kotlin",
-      "Frontend con Angular y React",
-      "Bases de datos relacionales"
+      "Frontend con Angular",
+      "Apps móviles Android e iOS",
+      "Mensajería confiable con RabbitMQ"
     ],
     "ubicacion": "Piura, Perú"
   },
@@ -46,14 +46,14 @@
     "cierre": "¿Buscas un practicante con base en desarrollo full-stack, ganas de aprender y orientación a resultados? Conversemos."
   },
   "perfil": [
-    "Estudiante de Ingeniería de Sistemas en Cibertec, con formación en desarrollo de software full-stack y móvil. Trabajo con Java, Spring Boot, Spring Security, Angular, React, C#/.NET y desarrollo nativo para Android con Kotlin y Java.",
-    "He desarrollado, como proyectos personales y académicos, una API REST para gestión hotelera con Spring Security, una aplicación Android que consume esa API y trabajos de aseguramiento de calidad y pruebas de software. También tengo experiencia laboral en atención al cliente, investigación aplicada y operaciones.",
+    "Desarrollador full-stack con formación en Ingeniería de Sistemas en Cibertec. Construyo aplicaciones completas: backend con Java y Spring Boot, frontend con Angular y React, y apps móviles nativas para Android (Kotlin) e iOS (SwiftUI).",
+    "He desarrollado un sistema de gestión hotelera multi-sede con reservas, folio y pagos —con anti-sobreventa garantizada en PostgreSQL, pagos idempotentes y auditoría inmutable— y una plataforma de pedidos con RabbitMQ, transactional outbox y conciliación de pagos. Ambos con pruebas de integración contra bases de datos reales.",
     "Busco prácticas preprofesionales en desarrollo de software para aportar capacidad analítica, aprendizaje continuo y orientación a resultados."
   ],
   "ficha": [
     {
       "etiqueta": "Foco actual",
-      "valor": "Desarrollo full-stack: APIs REST con Spring Boot y frontend con Angular y React"
+      "valor": "Backend con Java y Spring Boot, frontend con Angular y apps móviles Android e iOS"
     },
     {
       "etiqueta": "Disponibilidad",
@@ -62,53 +62,50 @@
   ],
   "proyectos": [
     {
-      "id": "apihotelyax",
+      "id": "hotel-pms",
       "estado": "personal",
-      "tipo": "Backend",
-      "titulo": "ApiHotelYax",
-      "descripcion": "API REST para la gestión hotelera: reservas, clientes y habitaciones, con lógica de negocio, conexión a base de datos y mecanismos de seguridad con Spring Security.",
+      "tipo": "Full-stack",
+      "titulo": "Hotel PMS — Gestión hotelera multi-sede",
+      "descripcion": "Sistema completo de administración hotelera para 3 sedes: reservas, check-in/out, folio, pagos, servicio a la habitación y reportes. Backend Spring Boot, panel web en Angular y app nativa iOS.",
+      "logros": [
+        "Anti-sobreventa garantizada en PostgreSQL con una restricción EXCLUDE, no con validaciones en código: dos recepcionistas no pueden vender la misma habitación ni en peticiones simultáneas.",
+        "Pagos idempotentes y QR firmado con HMAC; auditoría inmutable mediante triggers que bloquean UPDATE y DELETE.",
+        "10 clases de prueba contra PostgreSQL 18 real con Testcontainers, incluidas concurrencia de pagos y seguridad.",
+        "Desplegado en Render con base Neon, pool de conexiones ajustado al plan gratuito."
+      ],
       "nota": "Repositorio privado",
       "tecnologias": [
         "Java",
         "Spring Boot",
         "Spring Security",
-        "REST API"
+        "PostgreSQL",
+        "Angular",
+        "SwiftUI",
+        "Docker",
+        "Flyway"
       ]
     },
     {
-      "id": "app-hotel-android",
-      "estado": "personal",
-      "tipo": "Móvil",
-      "titulo": "Aplicación Hotel (Android)",
-      "descripcion": "Aplicación móvil nativa para Android integrada con la API del sistema hotelero: diseño de interfaces de usuario y consumo de servicios web.",
-      "repo": "https://github.com/Yax-CalleCas/Aplicacion-Hotel-ioes",
-      "tecnologias": [
-        "Kotlin",
-        "Java",
-        "Android",
-        "REST API"
-      ]
-    },
-    {
-      "id": "pruebas-software",
+      "id": "agrocorp",
       "estado": "academico",
-      "tipo": "QA",
-      "titulo": "Pruebas de software",
-      "descripcion": "Aplicación de conceptos de aseguramiento de calidad y pruebas de software en proyectos académicos de Cibertec.",
-      "tecnologias": [
-        "QA",
-        "HTML5"
-      ]
-    },
-    {
-      "id": "t1-aplicaciones",
-      "estado": "academico",
-      "tipo": "Académico",
-      "titulo": "Aplicaciones web y móviles",
-      "descripcion": "Desarrollo de aplicaciones web y móviles aplicando fundamentos de programación y resolución de problemas.",
+      "tipo": "Backend y mensajería",
+      "titulo": "AgroCorp — Pedidos y pagos con QR",
+      "descripcion": "Plataforma de venta de insumos agrícolas con catálogo técnico, pedidos, pagos conciliados y mensajería confiable. Backend Spring Boot con RabbitMQ, frontend Angular y app iOS.",
+      "logros": [
+        "Transactional outbox + RabbitMQ con DLQ e idempotencia: ningún pago se pierde si el broker cae.",
+        "Login con bloqueo progresivo, anti-enumeración y rate limit por IP, con conteo atómico mediante bloqueo pesimista.",
+        "Webhook bancario con firma HMAC y una única regla de validación de pagos, idempotente por código de operación.",
+        "56 pruebas entre unitarias y de integración con Testcontainers contra PostgreSQL 18 y RabbitMQ 4."
+      ],
+      "nota": "Proyecto académico · Cibertec",
       "tecnologias": [
         "Java",
-        "Android"
+        "Spring Boot",
+        "RabbitMQ",
+        "PostgreSQL",
+        "Angular",
+        "SwiftUI",
+        "Docker"
       ]
     }
   ],
@@ -208,12 +205,16 @@
           "icono": "shield"
         },
         {
-          "nombre": ".NET",
-          "icono": "modules"
+          "nombre": "API REST",
+          "icono": "api"
         },
         {
-          "nombre": "REST API",
-          "icono": "api"
+          "nombre": "JWT",
+          "icono": "lock"
+        },
+        {
+          "nombre": ".NET",
+          "icono": "modules"
         },
         {
           "nombre": "Postman",
@@ -232,6 +233,10 @@
         {
           "nombre": "React",
           "icono": "code"
+        },
+        {
+          "nombre": "TypeScript",
+          "icono": "code"
         }
       ]
     },
@@ -240,26 +245,60 @@
       "nombre": "Desarrollo móvil",
       "items": [
         {
-          "nombre": "Android",
+          "nombre": "Android (Kotlin y Java)",
+          "icono": "phone"
+        },
+        {
+          "nombre": "iOS (SwiftUI)",
           "icono": "phone"
         }
       ]
     },
     {
       "id": "datos",
-      "nombre": "Bases de datos",
+      "nombre": "Bases de datos y mensajería",
       "items": [
-        {
-          "nombre": "MySQL",
-          "icono": "sql"
-        },
         {
           "nombre": "PostgreSQL",
           "icono": "postgresql"
         },
         {
+          "nombre": "MySQL",
+          "icono": "sql"
+        },
+        {
           "nombre": "SQL Server",
           "icono": "server"
+        },
+        {
+          "nombre": "Flyway",
+          "icono": "layers"
+        },
+        {
+          "nombre": "RabbitMQ",
+          "icono": "branch"
+        }
+      ]
+    },
+    {
+      "id": "infra",
+      "nombre": "Infraestructura y pruebas",
+      "items": [
+        {
+          "nombre": "Docker",
+          "icono": "server"
+        },
+        {
+          "nombre": "Testcontainers",
+          "icono": "checklist"
+        },
+        {
+          "nombre": "GitHub Actions",
+          "icono": "githubactions"
+        },
+        {
+          "nombre": "Render",
+          "icono": "globe"
         }
       ]
     },
@@ -300,34 +339,34 @@
   ],
   "competencias": [
     {
-      "icono": "search",
-      "titulo": "Análisis y resolución de problemas",
-      "descripcion": "Descomposición de requerimientos y búsqueda de soluciones técnicas para proyectos académicos y personales."
-    },
-    {
       "icono": "code",
       "titulo": "Desarrollo backend",
-      "descripcion": "APIs REST con Java y Spring Boot, lógica de negocio y seguridad con Spring Security."
+      "descripcion": "APIs REST con Java 25 y Spring Boot, seguridad con Spring Security y JWT, y reglas de negocio en la base de datos."
+    },
+    {
+      "icono": "modules",
+      "titulo": "Integridad de datos",
+      "descripcion": "Modelado PostgreSQL con Flyway, restricciones de exclusión, triggers de auditoría y transacciones idempotentes."
+    },
+    {
+      "icono": "branch",
+      "titulo": "Mensajería confiable",
+      "descripcion": "RabbitMQ con DLQ, reintentos y transactional outbox para que ningún evento se pierda."
     },
     {
       "icono": "phone",
       "titulo": "Desarrollo móvil",
-      "descripcion": "Aplicaciones Android nativas con Kotlin y Java, consumo de servicios web e interfaces de usuario."
+      "descripcion": "Apps nativas para Android (Kotlin y Java) e iOS (SwiftUI), con Keychain, biometría y modo offline."
     },
     {
       "icono": "checklist",
-      "titulo": "Aseguramiento de calidad",
-      "descripcion": "Pruebas de software y aplicación de prácticas de QA en proyectos académicos."
+      "titulo": "Pruebas y calidad",
+      "descripcion": "Pruebas de integración con Testcontainers contra PostgreSQL y RabbitMQ reales, incluidos escenarios de concurrencia."
     },
     {
-      "icono": "users",
-      "titulo": "Trabajo en equipo",
-      "descripcion": "Comunicación efectiva y colaboración en equipos de desarrollo con metodología Scrum."
-    },
-    {
-      "icono": "book",
-      "titulo": "Aprendizaje continuo",
-      "descripcion": "Formación constante en desarrollo de software, ciberseguridad y servicios cloud."
+      "icono": "globe",
+      "titulo": "Despliegue",
+      "descripcion": "Docker, Render y GitHub Actions; configuración por variables de entorno sin secretos en el código."
     }
   ],
   "educacion": [
@@ -380,9 +419,9 @@
     }
   ],
   "cvDoc": {
-    "titular": "Estudiante de Ingeniería de Sistemas | Practicante de Desarrollo de Software | Java · Spring Boot · Angular · React · Android",
+    "titular": "Desarrollador Full-Stack | Java · Spring Boot · PostgreSQL · Angular · Android · iOS",
     "portafolio": "https://yax-callecas.github.io",
-    "perfil": "Estudiante de Ingeniería de Sistemas en Cibertec y practicante de desarrollo de software full-stack. Conocimientos en Java, Spring Boot, Spring Security, Angular, React, C#/.NET y desarrollo Android nativo con Kotlin y Java. Experiencia académica en APIs REST, aplicaciones móviles, integraciones con servicios web, bases de datos relacionales y pruebas de software. Busco prácticas preprofesionales para aportar capacidad analítica, aprendizaje continuo y orientación a resultados.",
+    "perfil": "Desarrollador full-stack con formación en Ingeniería de Sistemas (Cibertec). Construyo aplicaciones completas: backend con Java 25 y Spring Boot, frontend con Angular, y apps móviles nativas para Android (Kotlin) e iOS (SwiftUI). He desarrollado un sistema hotelero multi-sede con anti-sobreventa en PostgreSQL, pagos idempotentes y auditoría inmutable, y una plataforma de pedidos con RabbitMQ y transactional outbox, ambas con pruebas de integración contra bases de datos reales. Busco prácticas preprofesionales en desarrollo de software.",
     "experiencia": [
       {
         "cargo": "Especialista en Investigación y Desarrollo",
@@ -431,23 +470,24 @@
     ],
     "proyectos": [
       {
-        "titulo": "ApiHotelYax",
+        "titulo": "Hotel PMS — Gestión hotelera multi-sede",
         "estado": "repositorio privado",
         "logros": [
-          "API REST para reservas, clientes y habitaciones, con lógica de negocio, conexión a base de datos y seguridad con Spring Security."
+          "Backend Spring Boot y PostgreSQL para 3 sedes: reservas, check-in/out, folio, pagos y servicio a la habitación.",
+          "Anti-sobreventa con restricción EXCLUDE en PostgreSQL; pagos idempotentes y QR firmado con HMAC; auditoría inmutable por triggers.",
+          "Modelo de 35 tablas con Flyway, RBAC gestionable como datos y saldo de folio calculado por trigger.",
+          "10 clases de prueba contra PostgreSQL 18 real con Testcontainers, incluidas concurrencia de pagos y seguridad.",
+          "Desplegado en Render con base Neon; panel Angular y app iOS (SwiftUI) consumiendo la misma API."
         ]
       },
       {
-        "titulo": "Aplicación Hotel (Android)",
-        "url": "https://github.com/Yax-CalleCas/Aplicacion-Hotel-ioes",
+        "titulo": "AgroCorp — Pedidos y pagos con QR",
         "logros": [
-          "Aplicación Android nativa integrada con la API del sistema hotelero: interfaces de usuario y consumo de servicios web."
-        ]
-      },
-      {
-        "titulo": "Pruebas de software y proyectos académicos",
-        "logros": [
-          "Aseguramiento de calidad, pruebas de software y desarrollo de aplicaciones web y móviles en proyectos de Cibertec."
+          "Backend Spring Boot con RabbitMQ: transactional outbox, DLQ, reintentos con backoff e idempotencia de consumidores.",
+          "Login con bloqueo progresivo por cuenta e IP, anti-enumeración y conteo atómico con bloqueo pesimista.",
+          "Webhook bancario con firma HMAC y una única regla de validación de pagos, idempotente por código de operación.",
+          "56 pruebas unitarias y de integración con Testcontainers contra PostgreSQL 18 y RabbitMQ 4.",
+          "Métricas y health checks con Actuator; trazabilidad por X-Correlation-Id en logs y respuestas."
         ]
       }
     ],
@@ -480,24 +520,24 @@
     },
     "habilidades": [
       {
-        "grupo": "Lenguajes",
-        "items": "Java, Kotlin, C#, JavaScript, TypeScript, SQL, HTML5, CSS3"
-      },
-      {
         "grupo": "Backend y APIs",
-        "items": "Spring Boot, Spring Security, .NET, REST API, Postman"
+        "items": "Java 25, Spring Boot, Spring Security, JWT, REST API, .NET, Postman"
       },
       {
         "grupo": "Frontend y móvil",
-        "items": "Angular, React, Android nativo (Kotlin y Java)"
+        "items": "Angular, React, TypeScript, Android (Kotlin y Java), iOS (SwiftUI), HTML5, CSS3"
       },
       {
-        "grupo": "Bases de datos",
-        "items": "MySQL, PostgreSQL, SQL Server"
+        "grupo": "Datos y mensajería",
+        "items": "PostgreSQL, MySQL, SQL Server, Flyway, RabbitMQ, transacciones idempotentes"
       },
       {
-        "grupo": "Herramientas y prácticas",
-        "items": "Git, GitHub, Scrum, QA, Prompt Engineering, OSINT, ciberseguridad"
+        "grupo": "Pruebas e infraestructura",
+        "items": "JUnit, Testcontainers, Docker, Render, GitHub Actions, Git"
+      },
+      {
+        "grupo": "Otros",
+        "items": "Scrum, QA, Prompt Engineering, OSINT, ciberseguridad"
       }
     ]
   }

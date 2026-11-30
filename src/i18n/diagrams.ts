@@ -9,30 +9,30 @@ const es = {
   // Pipeline del hero
   heroTitle: 'Esquema conceptual del stack: cliente, API REST, base de datos y aplicación',
   heroDesc:
-    'Esquema conceptual de una aplicación full-stack: el cliente con Angular, React y Android consume una API REST con Spring Boot y Spring Security, que lee y escribe en PostgreSQL, MySQL o SQL Server.',
+    'Esquema conceptual de una aplicación full-stack: el cliente con Angular, Android e iOS consume una API REST con Spring Boot y Spring Security, que lee y escribe en PostgreSQL y se apoya en RabbitMQ para los eventos.',
   sources: 'Cliente',
   sourceWeb: 'Angular',
-  sourceReact: 'React',
-  sourceMobile: 'Android',
+  sourceReact: 'Android',
+  sourceMobile: 'iOS',
   integration: 'API REST',
-  storage: 'Base de datos',
+  storage: 'Datos y eventos',
   result: 'Aplicación',
-  appHotel: 'Sistema hotelero',
+  appHotel: 'En producción',
   decisions: 'En producción',
 };
 
 const en: typeof es = {
   heroTitle: 'Conceptual stack diagram: client, REST API, database and application',
   heroDesc:
-    'Conceptual diagram of a full-stack application: the client, built with Angular, React and Android, consumes a REST API with Spring Boot and Spring Security, which reads and writes to PostgreSQL, MySQL or SQL Server.',
+    'Conceptual diagram of a full-stack application: the client, built with Angular, Android and iOS, consumes a REST API with Spring Boot and Spring Security, which reads and writes to PostgreSQL and relies on RabbitMQ for events.',
   sources: 'Client',
   sourceWeb: 'Angular',
-  sourceReact: 'React',
-  sourceMobile: 'Android',
+  sourceReact: 'Android',
+  sourceMobile: 'iOS',
   integration: 'REST API',
-  storage: 'Database',
+  storage: 'Data & events',
   result: 'Application',
-  appHotel: 'Hotel system',
+  appHotel: 'In production',
   decisions: 'In production',
 };
 

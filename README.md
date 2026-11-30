@@ -51,7 +51,7 @@ Usa `build:all` para publicar: `build` por sí solo no genera PDF. Los resultado
 - **`persona`**: nombre, título, stack, frases del hero y ubicación.
 - **`contacto`**: email, teléfono, WhatsApp, LinkedIn y GitHub.
 - **`perfil`** y **`ficha`**: texto de "Sobre mí" y datos breves.
-- **`proyectos`**: proyectos personales y académicos. Cada uno indica `estado` (`personal` o `academico`), `tipo`, descripción, `tecnologias` y, si es público, `repo`.
+- **`proyectos`**: proyectos personales y académicos. Cada uno indica `estado` (`personal` o `academico`), `tipo`, descripción, `logros` técnicos (los puntos que se muestran en la tarjeta), `nota`, `repo` opcional y `tecnologias`.
 - **`experiencia`**: cargos con fechas `AAAA-MM`, logros y tecnologías. Un cargo sin `fin` es el actual.
 - **`tecnologias`**, **`competencias`**, **`educacion`**, **`formacion`** e **`idiomas`**: secciones de la portada.
 - **`cvDoc`**: texto del CV de una página (`/cv/` y PDF). Sus fechas deben coincidir con `experiencia`.

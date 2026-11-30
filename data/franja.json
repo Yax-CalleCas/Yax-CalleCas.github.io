@@ -4,12 +4,14 @@
     { "nombre": "Java", "glifo": "code", "color": "#E76F00", "colorClaro": "#B45300", "fuente": "Glifo propio", "licencia": "Propio" },
     { "nombre": "Spring Boot", "glifo": "api", "color": "#6DB33F", "colorClaro": "#3F7A1E", "fuente": "Glifo propio", "licencia": "Propio" },
     { "nombre": "Spring Security", "glifo": "shield", "color": "#6DB33F", "colorClaro": "#3F7A1E", "fuente": "Glifo propio", "licencia": "Propio" },
+    { "nombre": "PostgreSQL", "logo": "postgresql.svg", "contorno": true, "fuente": "Devicon 2.18.0", "licencia": "MIT" },
+    { "nombre": "Flyway", "glifo": "layers", "color": "#CC0200", "colorClaro": "#8A0100", "fuente": "Glifo propio", "licencia": "Propio" },
+    { "nombre": "RabbitMQ", "glifo": "branch", "color": "#FF6600", "colorClaro": "#B34700", "fuente": "Glifo propio", "licencia": "Propio" },
     { "nombre": "Angular", "glifo": "code", "color": "#DD0031", "colorClaro": "#A50026", "fuente": "Glifo propio", "licencia": "Propio" },
     { "nombre": "React", "glifo": "code", "color": "#61DAFB", "colorClaro": "#0B6E8A", "fuente": "Glifo propio", "licencia": "Propio" },
-    { "nombre": "Kotlin", "glifo": "phone", "color": "#7F52FF", "colorClaro": "#5B2ECC", "fuente": "Glifo propio", "licencia": "Propio" },
     { "nombre": "Android", "glifo": "phone", "color": "#3DDC84", "colorClaro": "#1B7A48", "fuente": "Glifo propio", "licencia": "Propio" },
-    { "nombre": "PostgreSQL", "logo": "postgresql.svg", "contorno": true, "fuente": "Devicon 2.18.0", "licencia": "MIT" },
-    { "nombre": "Git", "logo": "git.svg", "fuente": "Devicon 2.18.0", "licencia": "MIT" },
-    { "nombre": "GitHub", "glifo": "github", "color": "#E8EEF5", "colorClaro": "#17191E", "fuente": "Glifo propio", "licencia": "Propio" }
+    { "nombre": "iOS", "glifo": "phone", "color": "#E8EEF5", "colorClaro": "#17191E", "fuente": "Glifo propio", "licencia": "Propio" },
+    { "nombre": "Docker", "glifo": "server", "color": "#2496ED", "colorClaro": "#0B5A94", "fuente": "Glifo propio", "licencia": "Propio" },
+    { "nombre": "Git", "logo": "git.svg", "fuente": "Devicon 2.18.0", "licencia": "MIT" }
   ]
 }

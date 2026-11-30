@@ -17,17 +17,18 @@ const projects = cv.proyectos.map((p) => ({
     <p class="lede">{t.projectsLede}</p>
   </header>
 
-  <div class="projects">
+  <div class="projects projects--wide">
     {projects.map((p) => (
       <article class="project personal-project reveal fx-card" aria-labelledby={`repo-${p.id}`}>
         <div class="project-body">
           <div class="pcard-top">
             <Icon name="code" class="ic ic-lg fx-icon" />
-            {p.nota && <p class="status-badge status-badge--soft"><span aria-hidden="true"><Icon name="lock" /></span>{p.nota}</p>}
+            {p.nota && <p class="status-badge status-badge--soft"><span aria-hidden="true"><Icon name={p.estado === 'personal' ? 'lock' : 'grad'} /></span>{p.nota}</p>}
           </div>
           <p class="pj-kind">{p.estado === 'personal' ? t.caseStudy.personalLabel : t.caseStudy.academicLabel}{p.tipo && <span> · {p.tipo}</span>}</p>
           <h4 class="project-title" id={`repo-${p.id}`}>{p.titulo}</h4>
           <p>{p.descripcion}</p>
+          <ul class="xp-points project-points">{p.logros.map((l) => <li>{l}</li>)}</ul>
           {p.chips.length > 0 && <TechChips chips={p.chips} label={t.techUsed} />}
           {p.repo && (
             <a class="view-link pcard-link" href={p.repo} target="_blank" rel="noopener noreferrer">
