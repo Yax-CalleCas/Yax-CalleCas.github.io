@@ -1,453 +1,271 @@
 {
   "lang": "en",
   "meta": {
-    "title": "Ana Medina Aguirre | Data & Automation Analyst",
-    "description": "Portfolio of Ana Patricia Medina Aguirre, a data and automation analyst based in Lima, Peru. Power BI, SQL, Python, Power Automate, n8n and Odoo.",
-    "ogDescription": "Power BI, SQL, Python, Power Automate, n8n and Odoo: AI assistants, dashboards and automations for retail. Lima, Peru.",
-    "ogImageAlt": "Ana Medina Aguirre, Data & Automation Analyst",
-    "cvTitle": "Résumé | Ana Patricia Medina Aguirre",
-    "cvDescription": "Résumé of Ana Patricia Medina Aguirre, data and automation analyst based in Lima, Peru."
+    "title": "Yaxon Paul Calle Castillo | Full-Stack Software Development",
+    "description": "Portfolio of Yaxon Paul Calle Castillo, Systems Engineering student at Cibertec and software development intern. Java, Spring Boot, Angular, React and Android.",
+    "ogDescription": "Java, Spring Boot, Angular, React and Android: REST APIs, mobile apps and relational databases. Piura, Peru.",
+    "ogImageAlt": "Yaxon Paul Calle Castillo, full-stack software development",
+    "cvTitle": "Résumé | Yaxon Paul Calle Castillo",
+    "cvDescription": "Résumé of Yaxon Paul Calle Castillo, Systems Engineering student and software development intern in Piura, Peru."
   },
   "persona": {
-    "nombre": "Ana Patricia Medina Aguirre",
-    "nombreCorto": "Ana Medina",
-    "titulo": "Data & Automation Analyst",
+    "nombre": "Yaxon Paul Calle Castillo",
+    "nombreCorto": "Yaxon Calle",
+    "titulo": "Full-Stack Software Development",
     "stack": [
-      "ETL",
-      "Python",
-      "SQL (PostgreSQL)",
-      "Power BI",
-      "n8n",
-      "Power Automate",
-      "Odoo"
+      "Java",
+      "Spring Boot",
+      "Angular",
+      "React",
+      "Android",
+      "PostgreSQL",
+      "REST API"
     ],
     "frasesHero": [
-      "Data Analyst",
-      "ETL with Python & SQL",
-      "Power BI dashboards",
-      "Automation with n8n & Power Automate",
-      "Odoo & API integrations"
+      "Full-Stack Developer",
+      "REST APIs with Spring Boot",
+      "Android apps with Kotlin",
+      "Frontend with Angular & React",
+      "Relational databases"
     ],
-    "ubicacion": "Lima, Peru",
-    "foto": {
-      "alt": "Portrait of Ana Patricia Medina Aguirre"
-    }
+    "ubicacion": "Piura, Peru"
   },
   "contacto": {
-    "email": "meymar1405@gmail.com",
-    "telefono": "+51970585398",
-    "telefonoVisible": "+51 970 585 398",
-    "whatsapp": "https://wa.me/51970585398",
+    "email": "yaxcallecastillo@gmail.com",
+    "telefono": "+51918751566",
+    "telefonoVisible": "+51 918 751 566",
+    "whatsapp": "https://wa.me/51918751566",
     "linkedin": {
-      "url": "https://www.linkedin.com/in/ana-medina-ba5839269",
-      "usuario": "ana-medina-ba5839269"
+      "url": "https://www.linkedin.com/in/yaxon-calle-castillo-084a3a2a2",
+      "usuario": "yaxon-calle-castillo-084a3a2a2"
     },
     "github": {
-      "url": "https://github.com/AnaMedinaAguirre",
-      "usuario": "AnaMedinaAguirre"
+      "url": "https://github.com/Yax-CalleCas",
+      "usuario": "Yax-CalleCas"
     },
-    "cierre": "Looking for someone who turns manual processes into automated workflows and data into decisions? Let’s talk."
+    "cierre": "Looking for an intern with a full-stack foundation, a willingness to learn and a results-driven mindset? Let's talk."
   },
   "perfil": [
-    "Data and automation analyst with retail experience. I work end to end, from process discovery to production, with Power BI, Python, Power Automate, n8n and Odoo.",
-    "At Boson Innovation I built an AI assistant on top of Odoo that answers management's questions in natural language, the consolidated sales dashboard used by 4 companies and 12 locations, and a mobile inventory count module; I also took part in implementing a multi-site architecture on Odoo 18. Before that, at CasaLinda, I automated reports and processes that used to take weeks with Power BI, Power Automate, n8n and Python.",
-    "I am a tenth-semester Systems Engineering student at Universidad César Vallejo (top 20% of my class)."
+    "Systems Engineering student at Cibertec with training in full-stack and mobile software development. I work with Java, Spring Boot, Spring Security, Angular, React, C#/.NET and native Android development with Kotlin and Java.",
+    "As personal and academic projects, I have built a REST API for hotel management with Spring Security, an Android app that consumes that API, and software quality assurance and testing work. I also have work experience in customer service, applied research and operations.",
+    "I am looking for a software development internship where I can contribute analytical skills, continuous learning and a results-driven approach."
   ],
   "ficha": [
     {
       "etiqueta": "Current focus",
-      "valor": "Data & automation: ETL pipelines, Power BI and n8n / Power Automate workflows"
+      "valor": "Full-stack development: REST APIs with Spring Boot and frontend with Angular and React"
     },
     {
-      "etiqueta": "Languages",
-      "valor": "Spanish (native) · English B2"
+      "etiqueta": "Availability",
+      "valor": "Software development internship · Piura, Peru"
     }
   ],
-  "proyectosProfesionales": [
+  "proyectos": [
     {
-      "id": "asistente-ia",
-      "diagrama": "asistente",
-      "destacado": true,
-      "cliente": "Boson Innovation",
-      "titulo": "AI assistant for Odoo",
-      "descripcion": "An assistant inside Odoo that answers management's questions in natural language, by text or voice, and sends a summary of operations every morning. The AI does not write SQL: it chooses among registered queries that read the ERP with the user's permissions.",
-      "tipo": "AI",
-      "problema": "Management waited several days for consolidated reports: each department exported its own Excel file and they were merged by hand.",
-      "solucion": "An assistant in Odoo that understands questions by text or voice, picks the matching registered query and answers with ERP data, respecting the permissions of whoever asks. Every morning it sends management a summary of operations.",
-      "experiencia": 1,
-      "logros": [
-        1
-      ],
+      "id": "apihotelyax",
+      "estado": "personal",
+      "tipo": "Backend",
+      "titulo": "ApiHotelYax",
+      "descripcion": "REST API for hotel management: bookings, customers and rooms, with business logic, database connection and security through Spring Security.",
+      "nota": "Private repository",
       "tecnologias": [
-        "Odoo 18",
-        "Python",
-        "OWL"
+        "Java",
+        "Spring Boot",
+        "Spring Security",
+        "REST API"
       ]
     },
     {
-      "id": "dashboards",
-      "diagrama": "dashboards",
-      "cliente": "Boson Innovation",
-      "titulo": "Multi-company sales and margin dashboard",
-      "descripcion": "An Odoo 18 module with an OWL dashboard that consolidates sales on the central server: Sales, Units, Transactions, Products and Margins tabs by product family, brand and point of sale, with Odoo’s native company selector, a with/without IGV (sales tax) view and Excel export. Used by the 4 client companies and their 12 locations.",
-      "tipo": "BI",
-      "problema": "Management needed to see sales and margins for every company and location together, not one by one.",
-      "solucion": "An OWL dashboard inside Odoo 18 that queries PostgreSQL with SQL and only counts receipts accepted by SUNAT. It uses Odoo’s native company selector, shows amounts with or without IGV and exports to Excel.",
-      "experiencia": 1,
-      "logros": [
-        2
-      ],
+      "id": "app-hotel-android",
+      "estado": "personal",
+      "tipo": "Mobile",
+      "titulo": "Hotel App (Android)",
+      "descripcion": "Native Android mobile app integrated with the hotel system API: user interface design and web service consumption.",
+      "repo": "https://github.com/Yax-CalleCas/Aplicacion-Hotel-ioes",
       "tecnologias": [
-        "Odoo 18",
-        "Python",
-        "OWL",
-        "PostgreSQL"
+        "Kotlin",
+        "Java",
+        "Android",
+        "REST API"
       ]
     },
     {
-      "id": "conteo-inventario",
-      "diagrama": "inventario",
-      "cliente": "Boson Innovation",
-      "titulo": "Mobile inventory count",
-      "descripcion": "A module for counting inventory from a phone: camera scanning, blind counts, supervisor approval and stock adjustments that account for sales made during the count, with automatic alerts.",
-      "tipo": "Operations",
-      "problema": "Counting store inventory without stopping sales: an adjustment that overwrites stock with the counted quantity erases the sales made during the count, and large discrepancies or negative stock went unnoticed.",
-      "solucion": "An Odoo module for the phone: items are scanned with the camera without showing the expected stock (blind count), the supervisor approves, and the adjustment is applied as a difference, so sales made during the count are kept. It sends automatic alerts for negative stock and large discrepancies.",
-      "experiencia": 1,
-      "logros": [
-        3
-      ],
+      "id": "pruebas-software",
+      "estado": "academico",
+      "tipo": "QA",
+      "titulo": "Software testing",
+      "descripcion": "Application of quality assurance and software testing concepts in academic projects at Cibertec.",
       "tecnologias": [
-        "Odoo 18",
-        "Python",
-        "OWL"
+        "QA",
+        "HTML5"
       ]
     },
     {
-      "id": "multisede",
-      "diagrama": "multisede",
-      "cliente": "Boson Innovation",
-      "titulo": "Multi-site architecture on Odoo 18",
-      "descripcion": "I took part in implementing a multi-site architecture on Odoo 18 for 4 retail companies (12 locations): a central VPS and a local PostgreSQL database per site, with catalog, prices and stock synchronized via API.",
-      "tipo": "Architecture",
-      "problema": "Each store needed to keep operating on its own database while keeping its catalog, prices and stock aligned with headquarters. Adding a new store also had to be a standard process.",
-      "solucion": "A central VPS and a local PostgreSQL database per site, synchronized through the API / JSON-RPC with a centralized module (connection, remote warehouse, price list and point of sale per site), and a standardized deployment with Debian, Nginx and Tailscale. I took part in its implementation.",
-      "experiencia": 1,
-      "logros": [
-        4
-      ],
+      "id": "t1-aplicaciones",
+      "estado": "academico",
+      "tipo": "Academic",
+      "titulo": "Web and mobile applications",
+      "descripcion": "Development of web and mobile applications applying programming fundamentals and problem solving.",
       "tecnologias": [
-        "Odoo 18",
-        "Python",
-        "PostgreSQL",
-        "API / JSON-RPC",
-        "Debian",
-        "Nginx",
-        "Tailscale"
-      ]
-    },
-    {
-      "id": "integraciones",
-      "diagrama": "integraciones",
-      "cliente": "CasaLinda",
-      "titulo": "Merchandise tracking with Power Automate and SharePoint",
-      "descripcion": "Automated merchandise tracking between Wholesale, Sales and Warehouse using SharePoint forms and Power Automate flows, with emails to the people responsible and notifications of every status change.",
-      "tipo": "Automation",
-      "problema": "Merchandise tracking between Wholesale, Sales and Warehouse relied on scattered emails with no follow-up on status changes.",
-      "solucion": "The store manager fills in a SharePoint form, and Power Automate flows email the people responsible and notify them of every status change.",
-      "experiencia": 2,
-      "logros": [
-        2
-      ],
-      "tecnologias": [
-        "Power Automate",
-        "SharePoint"
-      ]
-    },
-    {
-      "id": "bpmn",
-      "diagrama": "bpmn",
-      "cliente": "CasaLinda",
-      "titulo": "Business process redesign",
-      "descripcion": "AS-IS / TO-BE modeling in BPMN for sales, warehouse, finance and HR, plus functional support for the Odoo 17 rollout: configuration, UAT and documentation.",
-      "tipo": "Processes",
-      "problema": "Sales, warehouse, finance and HR needed documented, redesigned processes for the Odoo 17 rollout.",
-      "solucion": "AS-IS / TO-BE modeling in BPMN and functional support for Odoo 17: configuration, UAT and documentation.",
-      "experiencia": 2,
-      "logros": [
-        5
-      ],
-      "tecnologias": [
-        "BPMN",
-        "Odoo 17",
-        "UAT"
+        "Java",
+        "Android"
       ]
     }
   ],
   "experiencia": [
     {
-      "cargo": "Functional Analyst",
-      "cargoCorto": "Functional Analyst",
-      "empresa": "BOSON INNOVATION E.I.R.L.",
-      "inicio": "2026-08",
+      "cargo": "Research and Development Specialist",
+      "cargoCorto": "R&D",
+      "empresa": "Mango",
+      "inicio": "2024-01",
       "fin": null,
-      "ubicacion": "Lima, Peru",
+      "ubicacion": "Peru",
       "logros": [
-        "Built an AI assistant for Odoo that answers management's questions in natural language, by text or voice, and sends a summary of operations every morning. It replaces consolidated reports that took several days (each department exported its own Excel file and they were merged by hand). For security, the AI does not write SQL: it chooses among registered queries that read the ERP with the user's permissions.",
-        "Built the consolidated sales dashboard on the central server (sales, units, transactions, products and margins by product family, brand and point of sale, with Excel export), used by the 4 client companies and their 12 locations, with a multi-company filter and only receipts accepted by SUNAT (Peru's tax authority).",
-        "Built a mobile inventory count module: camera barcode scanning, blind counts, supervisor approval and stock adjustments that account for sales made during the count, with automatic alerts for negative stock and large discrepancies.",
-        "Took part in implementing a multi-site architecture on Odoo 18 for 4 retail companies (12 locations): a central VPS and a local PostgreSQL database per site, a centralized sync module for catalog, prices and stock via the API / JSON-RPC, and a standardized deployment with Debian, Nginx and Tailscale."
+        "AI-assisted research and OSINT techniques to support process optimization.",
+        "Use of Prompt Engineering to automate tasks and analyze information."
       ],
       "tecnologias": [
-        "Odoo 18",
-        "Python",
-        "OWL",
-        "PostgreSQL",
-        "API / JSON-RPC",
-        "Linux Debian",
-        "Nginx",
-        "Tailscale"
+        "Prompt Engineering",
+        "OSINT"
       ]
     },
     {
-      "cargo": "Automation and Digital Transformation Analyst",
-      "cargoCorto": "Automation",
-      "empresa": "CasaLinda",
-      "inicio": "2025-11",
-      "fin": "2026-07",
-      "ubicacion": "Lima, Peru",
+      "cargo": "Assistant Receptionist",
+      "cargoCorto": "Front desk",
+      "empresa": "Hotel del Valle, Tambogrande",
+      "inicio": "2023-03",
+      "fin": "2024-01",
+      "ubicacion": "Piura, Peru",
       "logros": [
-        "Built Power BI dashboards for every department: reports that took weeks to prepare are now generated automatically.",
-        "Automated merchandise tracking between Wholesale, Sales and Warehouse with Power Automate and SharePoint: the store manager fills in a form, and the system emails the people responsible and reports every status change, replacing scattered emails with no follow-up.",
-        "Built a web application for the Loss Prevention team that centralizes credit notes and stolen products from the stores, with permissions so each user sees only their own records; it replaced Excel files shared by hand.",
-        "Automated IT and Maintenance ticket handling: requests logged through a SharePoint form and an automatic notice to the user when their case is resolved.",
-        "Mapped and documented AS-IS / TO-BE processes (BPMN) for the move to Odoo 17, supporting configuration, user acceptance testing (UAT), manuals and user training."
+        "Managed bookings and customer service while maintaining service standards.",
+        "Supported the optimization of reception processes and incident resolution."
       ],
-      "tecnologias": [
-        "n8n",
-        "Power Automate",
-        "SharePoint",
-        "Python",
-        "Odoo 17",
-        "WooCommerce",
-        "BioTime",
-        "Power BI",
-        "BPMN"
-      ]
+      "tecnologias": []
     },
     {
-      "cargo": "Web Developer",
-      "cargoCorto": "Web development",
-      "empresa": "CasaLinda",
-      "inicio": "2025-02",
-      "fin": "2025-11",
-      "ubicacion": "Lima, Peru",
+      "cargo": "Machine Operator",
+      "cargoCorto": "Operations",
+      "empresa": "DOMINUS S.A.C.",
+      "inicio": "2021-11",
+      "fin": "2022-12",
+      "ubicacion": "Peru",
       "logros": [
-        "Administered and maintained the corporate WordPress website, including hosting, domains and SSL.",
-        "Developed new features, forms, landing pages and responsive design (UX/UI).",
-        "Integrated the website with internal systems (Sistema PROGRESS).",
-        "Improved technical SEO, page speed, security and technical documentation, with version control in Git."
+        "Set up and operated PND machines and supported food quality control.",
+        "Followed procedures, worked in a team and paid attention to detail in a production environment."
       ],
-      "tecnologias": [
-        "WordPress",
-        "PROGRESS",
-        "Git"
-      ]
-    },
-    {
-      "cargo": "Web Developer",
-      "cargoCorto": "Web development",
-      "empresa": "Consigue Ventas",
-      "inicio": "2024-11",
-      "fin": "2025-02",
-      "ubicacion": "Lima, Peru",
-      "logros": [
-        "Designed responsive web pages with Elementor and WordPress for mobile, tablet and desktop."
-      ],
-      "tecnologias": [
-        "WordPress",
-        "Elementor"
-      ]
+      "tecnologias": []
     }
   ],
   "tecnologias": [
     {
-      "id": "datos",
-      "nombre": "Data & BI",
+      "id": "lenguajes",
+      "nombre": "Languages",
       "items": [
         {
-          "nombre": "Power BI",
-          "icono": "powerbi"
-        },
-        {
-          "nombre": "Power Query",
-          "icono": "etl"
-        },
-        {
-          "nombre": "DAX",
-          "icono": "api"
-        },
-        {
-          "nombre": "Data modeling",
-          "icono": "bpmn"
-        },
-        {
-          "nombre": "Dashboards",
-          "icono": "powerbi"
-        },
-        {
-          "nombre": "Advanced Excel",
-          "icono": "excel"
-        },
-        {
-          "nombre": "SQL (PostgreSQL)",
-          "icono": "postgresql"
-        },
-        {
-          "nombre": "ETL",
-          "icono": "etl"
-        },
-        {
-          "nombre": "dbt",
-          "icono": "layers"
-        }
-      ]
-    },
-    {
-      "id": "automatizacion",
-      "nombre": "Automation",
-      "items": [
-        {
-          "nombre": "n8n",
-          "icono": "n8n"
-        },
-        {
-          "nombre": "Power Automate",
-          "icono": "powerautomate"
-        },
-        {
-          "nombre": "Python",
-          "icono": "python"
-        },
-        {
-          "nombre": "SharePoint",
-          "icono": "sharepoint"
-        }
-      ]
-    },
-    {
-      "id": "erp",
-      "nombre": "ERP & AI",
-      "items": [
-        {
-          "nombre": "Odoo 17 and 18",
-          "icono": "modules"
-        },
-        {
-          "nombre": "Custom Python modules",
-          "icono": "python"
-        },
-        {
-          "nombre": "OWL",
+          "nombre": "Java",
           "icono": "code"
         },
         {
-          "nombre": "AI assistants with controlled queries",
-          "icono": "ai"
+          "nombre": "Kotlin",
+          "icono": "phone"
         },
         {
-          "nombre": "API / JSON-RPC",
+          "nombre": "C#",
+          "icono": "modules"
+        },
+        {
+          "nombre": "JavaScript",
+          "icono": "code"
+        },
+        {
+          "nombre": "TypeScript",
+          "icono": "code"
+        },
+        {
+          "nombre": "SQL",
+          "icono": "sql"
+        },
+        {
+          "nombre": "HTML5",
+          "icono": "html5"
+        },
+        {
+          "nombre": "CSS3",
+          "icono": "css"
+        }
+      ]
+    },
+    {
+      "id": "backend",
+      "nombre": "Backend & APIs",
+      "items": [
+        {
+          "nombre": "Spring Boot",
           "icono": "api"
-        }
-      ]
-    },
-    {
-      "id": "integraciones",
-      "nombre": "Integrations",
-      "items": [
-        {
-          "nombre": "WooCommerce",
-          "icono": "cart"
         },
         {
-          "nombre": "BioTime",
-          "icono": "fingerprint"
+          "nombre": "Spring Security",
+          "icono": "shield"
         },
         {
-          "nombre": "Sistema PROGRESS",
+          "nombre": ".NET",
+          "icono": "modules"
+        },
+        {
+          "nombre": "REST API",
+          "icono": "api"
+        },
+        {
+          "nombre": "Postman",
           "icono": "server"
-        },
-        {
-          "nombre": "SharePoint",
-          "icono": "sharepoint"
         }
       ]
     },
     {
-      "id": "infra",
-      "nombre": "Infrastructure",
+      "id": "frontend",
+      "nombre": "Frontend",
       "items": [
         {
-          "nombre": "Debian Linux",
-          "icono": "debian"
+          "nombre": "Angular",
+          "icono": "code"
+        },
+        {
+          "nombre": "React",
+          "icono": "code"
+        }
+      ]
+    },
+    {
+      "id": "movil",
+      "nombre": "Mobile development",
+      "items": [
+        {
+          "nombre": "Android",
+          "icono": "phone"
+        }
+      ]
+    },
+    {
+      "id": "datos",
+      "nombre": "Databases",
+      "items": [
+        {
+          "nombre": "MySQL",
+          "icono": "sql"
         },
         {
           "nombre": "PostgreSQL",
           "icono": "postgresql"
         },
         {
-          "nombre": "Nginx",
-          "icono": "nginx"
-        },
-        {
-          "nombre": "Tailscale",
-          "icono": "tailscale"
-        },
-        {
-          "nombre": "VPS",
+          "nombre": "SQL Server",
           "icono": "server"
         }
       ]
     },
     {
-      "id": "procesos",
-      "nombre": "Process management",
-      "items": [
-        {
-          "nombre": "BPMN (AS-IS / TO-BE)",
-          "icono": "bpmn"
-        },
-        {
-          "nombre": "UAT",
-          "icono": "checklist"
-        }
-      ]
-    },
-    {
-      "id": "web",
-      "nombre": "Web",
-      "items": [
-        {
-          "nombre": "WordPress",
-          "icono": "wordpress"
-        },
-        {
-          "nombre": "Elementor",
-          "icono": "elementor"
-        },
-        {
-          "nombre": "HTML",
-          "icono": "html5"
-        },
-        {
-          "nombre": "CSS",
-          "icono": "css"
-        }
-      ]
-    },
-    {
-      "id": "herramientas",
-      "nombre": "Tools",
+      "id": "practicas",
+      "nombre": "Tools & practices",
       "items": [
         {
           "nombre": "Git",
@@ -458,12 +276,24 @@
           "icono": "github"
         },
         {
-          "nombre": "GitHub Actions",
-          "icono": "githubactions"
+          "nombre": "Scrum",
+          "icono": "users"
         },
         {
-          "nombre": "Advanced Microsoft Office (Excel, Word, PowerPoint)",
-          "icono": "doc"
+          "nombre": "QA",
+          "icono": "checklist"
+        },
+        {
+          "nombre": "Prompt Engineering",
+          "icono": "ai"
+        },
+        {
+          "nombre": "OSINT",
+          "icono": "search"
+        },
+        {
+          "nombre": "Cybersecurity",
+          "icono": "shield"
         }
       ]
     }
@@ -471,194 +301,203 @@
   "competencias": [
     {
       "icono": "search",
-      "titulo": "Functional analysis",
-      "descripcion": "Process and requirements analysis for Odoo solutions and multi-site retail systems."
+      "titulo": "Analysis and problem solving",
+      "descripcion": "Breaking down requirements and finding technical solutions for academic and personal projects."
     },
     {
-      "icono": "bpmn",
-      "titulo": "Process modeling",
-      "descripcion": "AS-IS / TO-BE processes in BPMN for sales, warehouse, finance and HR."
+      "icono": "code",
+      "titulo": "Backend development",
+      "descripcion": "REST APIs with Java and Spring Boot, business logic and security with Spring Security."
+    },
+    {
+      "icono": "phone",
+      "titulo": "Mobile development",
+      "descripcion": "Native Android apps with Kotlin and Java, web service consumption and user interfaces."
     },
     {
       "icono": "checklist",
-      "titulo": "Implementation and testing",
-      "descripcion": "Configuration, UAT and functional support on Odoo 17."
-    },
-    {
-      "icono": "etl",
-      "titulo": "Process automation",
-      "descripcion": "Forms, request tracking and notifications with Power Automate and SharePoint."
-    },
-    {
-      "icono": "shield",
-      "titulo": "Systems administration",
-      "descripcion": "Standardized site deployment with Debian, PostgreSQL, Nginx and Tailscale, as part of the multi-site architecture."
+      "titulo": "Quality assurance",
+      "descripcion": "Software testing and QA practices applied to academic projects."
     },
     {
       "icono": "users",
-      "titulo": "Documentation and training",
-      "descripcion": "Manuals, process documentation and user training."
+      "titulo": "Teamwork",
+      "descripcion": "Effective communication and collaboration in development teams using Scrum."
+    },
+    {
+      "icono": "book",
+      "titulo": "Continuous learning",
+      "descripcion": "Ongoing training in software development, cybersecurity and cloud services."
     }
   ],
   "educacion": [
     {
       "titulo": "Systems Engineering",
-      "institucion": "Universidad César Vallejo",
-      "inicio": "2022-04",
-      "fin": "2026-12",
-      "nota": "expected graduation",
-      "ubicacion": "Lima, Peru",
+      "institucion": "Cibertec",
+      "inicio": "2023-09",
+      "fin": "2026-07",
+      "nota": "graduate",
+      "ubicacion": "Peru",
       "detalles": [
-        "Tenth-semester student."
+        "Training in software development, systems, programming and information technologies."
       ],
-      "meritos": [
-        {
-          "titulo": "Top 20% of class",
-          "detalle": "Rank 418 of 2,466"
-        },
-        {
-          "titulo": "Top 10% — semester 2026-I",
-          "detalle": "Rank 24 of 254, GPA 15.67/20"
-        }
-      ]
+      "meritos": []
+    },
+    {
+      "titulo": "Higher Professional Training – Machine Operator",
+      "institucion": "TECSUP",
+      "inicio": "2021-05",
+      "fin": "2022-12",
+      "ubicacion": "Peru",
+      "detalles": [],
+      "meritos": []
     }
   ],
   "formacion": [
     {
-      "nombre": "Microsoft Azure Data Fundamentals (DP-900)",
-      "emisor": "Microsoft Learn",
-      "estado": "en_curso",
-      "icono": "azure"
+      "nombre": "Cybersecurity: Ethical Hacking (C|EH)",
+      "emisor": "Professional certification",
+      "estado": "completado",
+      "icono": "shield"
     },
     {
-      "nombre": "Databricks Fundamentals",
-      "emisor": "Databricks Academy",
-      "estado": "en_curso",
-      "icono": "databricks"
+      "nombre": "Artificial Intelligence Applications",
+      "emisor": "Cibertec",
+      "estado": "completado",
+      "icono": "ai"
+    },
+    {
+      "nombre": "Cloud Computing: AWS, Azure and Google Cloud",
+      "emisor": "Cibertec",
+      "estado": "completado",
+      "icono": "globe"
     }
   ],
   "idiomas": [
     {
       "idioma": "Spanish",
       "nivel": "Native"
-    },
-    {
-      "idioma": "English",
-      "nivel": "B2 — technical reading and written communication"
     }
   ],
   "cvDoc": {
-    "titular": "Data & Automation Analyst | Power BI · SQL · Python · Power Automate · Odoo",
-    "portafolio": "https://anamedinaaguirre.github.io",
-    "perfil": "Data and automation analyst with retail experience. I have built an AI assistant on top of Odoo, dashboards used across 4 companies and 12 locations, and automations that turned reports that took weeks into automated processes. I work end to end, from process discovery to production, with Power BI, Python, Power Automate, n8n and Odoo. 10th-semester Systems Engineering student (UCV, top 20% of class).",
+    "titular": "Systems Engineering Student | Software Development Intern | Java · Spring Boot · Angular · React · Android",
+    "portafolio": "https://yax-callecas.github.io",
+    "perfil": "Systems Engineering student at Cibertec and full-stack software development intern. Knowledge of Java, Spring Boot, Spring Security, Angular, React, C#/.NET and native Android development with Kotlin and Java. Academic experience in REST APIs, mobile applications, web service integrations, relational databases and software testing. Seeking a software development internship to contribute analytical skills, continuous learning and a results-driven approach.",
     "experiencia": [
       {
-        "cargo": "Functional Analyst",
-        "ubicacion": "Lima",
+        "cargo": "Research and Development Specialist",
+        "ubicacion": "Peru",
         "empleadores": [
           {
-            "empresa": "Boson Innovation E.I.R.L.",
-            "inicio": "2026-08",
+            "empresa": "Mango",
+            "inicio": "2024-01",
             "fin": null
           }
         ],
         "logros": [
-          "Built an AI assistant for Odoo that answers management's questions in natural language, by text or voice, and sends a summary of operations every morning. It replaces consolidated reports that took several days (each department exported its own Excel file and they were merged by hand). For security, the AI does not write SQL: it chooses among registered queries that read the ERP with the user's permissions.",
-          "Built the consolidated sales dashboard on the central server (sales, units, transactions, products and margins by product family, brand and point of sale, with Excel export), used by the 4 client companies and their 12 locations, with a multi-company filter and only receipts accepted by SUNAT (Peru's tax authority).",
-          "Built a mobile inventory count module: camera barcode scanning, blind counts, supervisor approval and stock adjustments that account for sales made during the count, with automatic alerts for negative stock and large discrepancies.",
-          "Took part in implementing a multi-site architecture on Odoo 18 for 4 retail companies (12 locations), with catalog, price and stock synchronization via API."
+          "AI-assisted research and OSINT techniques to support process optimization.",
+          "Use of Prompt Engineering to automate tasks and analyze information."
         ]
       },
       {
-        "cargo": "Automation and Digital Transformation Analyst",
-        "ubicacion": "Lima",
+        "cargo": "Assistant Receptionist",
+        "ubicacion": "Piura",
         "empleadores": [
           {
-            "empresa": "CasaLinda",
-            "inicio": "2025-11",
-            "fin": "2026-07"
+            "empresa": "Hotel del Valle, Tambogrande",
+            "inicio": "2023-03",
+            "fin": "2024-01"
           }
         ],
         "logros": [
-          "Built Power BI dashboards for every department: reports that took weeks to prepare are now generated automatically.",
-          "Automated merchandise tracking between Wholesale, Sales and Warehouse with Power Automate and SharePoint: the store manager fills in a form, and the system emails the people responsible and reports every status change, replacing scattered emails with no follow-up.",
-          "Built a web application for the Loss Prevention team that centralizes credit notes and stolen products from the stores, with permissions so each user sees only their own records; it replaced Excel files shared by hand.",
-          "Automated IT and Maintenance ticket handling: requests logged through a SharePoint form and an automatic notice to the user when their case is resolved.",
-          "Mapped and documented AS-IS / TO-BE processes (BPMN) for the move to Odoo 17, supporting configuration, user acceptance testing (UAT) and training."
+          "Managed bookings and customer service while maintaining service standards.",
+          "Supported the optimization of reception processes and incident resolution."
         ]
       },
       {
-        "cargo": "Web Developer",
+        "cargo": "Machine Operator",
         "empleadores": [
           {
-            "empresa": "CasaLinda",
-            "inicio": "2025-02",
-            "fin": "2025-11"
-          },
-          {
-            "empresa": "Consigue Ventas",
-            "inicio": "2024-11",
-            "fin": "2025-02"
+            "empresa": "DOMINUS S.A.C.",
+            "inicio": "2021-11",
+            "fin": "2022-12"
           }
         ],
         "logros": [
-          "Responsive WordPress sites, integration of the website with the internal PROGRESS system, technical SEO and version control with Git."
+          "Set up and operated PND machines and supported food quality control.",
+          "Followed procedures, worked in a team and paid attention to detail in a production environment."
         ]
       }
     ],
     "proyectos": [
       {
-        "titulo": "Retail sales ETL pipeline",
-        "estado": "in progress",
-        "url": "https://github.com/AnaMedinaAguirre/pipeline-etl-retail",
+        "titulo": "ApiHotelYax",
+        "estado": "private repository",
         "logros": [
-          "Daily pipeline with Python, dbt and PostgreSQL (Neon), orchestrated with GitHub Actions: star schema with 138 data quality tests, currency conversion using the BCB and BCRP central bank APIs, and a Power BI dashboard."
+          "REST API for bookings, customers and rooms, with business logic, database connection and Spring Security."
+        ]
+      },
+      {
+        "titulo": "Hotel App (Android)",
+        "url": "https://github.com/Yax-CalleCas/Aplicacion-Hotel-ioes",
+        "logros": [
+          "Native Android app integrated with the hotel system API: user interfaces and web service consumption."
+        ]
+      },
+      {
+        "titulo": "Software testing and academic projects",
+        "logros": [
+          "Quality assurance, software testing and web and mobile application development in Cibertec projects."
         ]
       }
     ],
     "educacion": [
       {
         "titulo": "Systems Engineering",
-        "institucion": "Universidad César Vallejo",
-        "inicio": "2022-04",
-        "fin": "2026-12",
-        "nota": "expected graduation",
+        "institucion": "Cibertec",
+        "inicio": "2023-09",
+        "fin": "2026-07",
+        "nota": "graduate",
         "logros": [
-          "Top 20% of class (rank 418 of 2,466) · Top 10% in term 2026-I (rank 24 of 254)."
+          "Training in software development, systems, programming and information technologies."
         ]
+      },
+      {
+        "titulo": "Higher Professional Training – Machine Operator",
+        "institucion": "TECSUP",
+        "inicio": "2021-05",
+        "fin": "2022-12",
+        "logros": []
       }
     ],
     "formacion": {
-      "etiqueta": "Currently studying",
+      "etiqueta": "Certifications",
       "items": [
-        "Microsoft Azure Data Fundamentals (DP-900)",
-        "Databricks Fundamentals"
+        "Cybersecurity: Ethical Hacking (C|EH)",
+        "Artificial Intelligence Applications – Cibertec",
+        "Cloud Computing: AWS, Azure and Google Cloud – Cibertec"
       ]
     },
     "habilidades": [
       {
-        "grupo": "Data & BI",
-        "items": "Power BI (DAX, Power Query), SQL / PostgreSQL, dbt, dimensional modeling, Excel"
-      },
-      {
-        "grupo": "Automation & integration",
-        "items": "Power Automate, SharePoint, n8n, Python, REST / JSON-RPC APIs"
-      },
-      {
-        "grupo": "ERP & AI",
-        "items": "Odoo 17/18 (Python and OWL modules), AI assistants with controlled queries"
-      },
-      {
-        "grupo": "Processes",
-        "items": "BPMN (AS-IS / TO-BE), UAT"
-      },
-      {
-        "grupo": "Tools",
-        "items": "Git, GitHub, Linux (Debian)"
-      },
-      {
         "grupo": "Languages",
-        "items": "Spanish (native) · English B2 — technical reading and written communication"
+        "items": "Java, Kotlin, C#, JavaScript, TypeScript, SQL, HTML5, CSS3"
+      },
+      {
+        "grupo": "Backend & APIs",
+        "items": "Spring Boot, Spring Security, .NET, REST API, Postman"
+      },
+      {
+        "grupo": "Frontend & mobile",
+        "items": "Angular, React, native Android (Kotlin and Java)"
+      },
+      {
+        "grupo": "Databases",
+        "items": "MySQL, PostgreSQL, SQL Server"
+      },
+      {
+        "grupo": "Tools & practices",
+        "items": "Git, GitHub, Scrum, QA, Prompt Engineering, OSINT, cybersecurity"
       }
     ]
   }

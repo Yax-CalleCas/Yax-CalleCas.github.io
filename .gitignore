@@ -3,9 +3,6 @@
 .claude/
 skills-lock.json
 
-# Foto original sin recortar (el sitio usa public/assets/foto-ana.webp / .jpg)
-assets/yo.jpeg
-
 # Build y dependencias
 node_modules/
 dist/

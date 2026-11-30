@@ -13,6 +13,7 @@ const jobs = cv.experiencia.map((j, i) => ({
   current: j.fin === null,
   years: yearRange(j.inicio, j.fin, t.present),
   chips: techChips(j.tecnologias, `data/cv.${cv.lang}.json (experiencia ${i + 1})`),
+  hasTech: j.tecnologias.length > 0,
 }));
 ---
 <!-- Dos presentaciones del mismo contenido; solo una es visible (la otra
@@ -44,7 +45,7 @@ const jobs = cv.experiencia.map((j, i) => ({
             {j.current && <span class="now-pill">{t.currentRole}</span>}
           </p>
           <ul class="xp-points">{j.logros.map((l) => <li>{l}</li>)}</ul>
-          <TechChips chips={j.chips} label={t.techUsed} class="xp-stack" />
+          {j.hasTech && <TechChips chips={j.chips} label={t.techUsed} class="xp-stack" />}
         </div>
       ))}
     </div>
@@ -64,7 +65,7 @@ const jobs = cv.experiencia.map((j, i) => ({
             <span><Icon name="pin" />{j.ubicacion}</span>
           </p>
           <ul class="xp-points">{j.logros.map((l) => <li>{l}</li>)}</ul>
-          <TechChips chips={j.chips} label={t.techUsed} class="xp-stack" />
+          {j.hasTech && <TechChips chips={j.chips} label={t.techUsed} class="xp-stack" />}
         </div>
       </details>
     ))}

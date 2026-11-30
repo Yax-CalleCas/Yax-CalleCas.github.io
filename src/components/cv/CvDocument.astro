@@ -29,6 +29,7 @@ const range = (inicio: string, fin: string | null) => cvRange(inicio, fin, cv.la
     </ul>
     <ul class="cv-contact">
       <li><a href={c.linkedin.url}>{c.linkedin.url}</a></li>
+      <li><a href={c.github.url}>{c.github.url}</a></li>
       <li><a href={d.portafolio}>{d.portafolio}</a></li>
     </ul>
   </header>
@@ -58,7 +59,7 @@ const range = (inicio: string, fin: string | null) => cvRange(inicio, fin, cv.la
     <h2>{tc.projects}</h2>
     {d.proyectos.map((p) => (
       <article class="cv-entry">
-        <h3>{p.titulo}{p.estado && <span class="cv-meta"> ({p.estado})</span>}<span class="cv-sep"> | </span><a class="cv-link" href={p.url}>{p.url}</a></h3>
+        <h3>{p.titulo}{p.estado && <span class="cv-meta"> ({p.estado})</span>}{p.url && <><span class="cv-sep"> | </span><a class="cv-link" href={p.url}>{p.url}</a></>}</h3>
         <ul>{p.logros.map((l) => <li>{l}</li>)}</ul>
       </article>
     ))}

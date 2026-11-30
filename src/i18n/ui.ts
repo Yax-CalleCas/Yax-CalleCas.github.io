@@ -33,19 +33,20 @@ const es = {
   contact: 'Contactar',
   newTab: '(se abre en una pestaña nueva)',
   about: 'Sobre mí',
-  /** Cifras y mini línea de tiempo de "Sobre mí" */
+  /** Textos de los diagramas de proyecto */
   aboutStats: {
     years: 'años de experiencia profesional',
-    proProjects: 'proyectos profesionales',
-    personalProjects: 'proyectos personales',
+    projects: 'proyectos',
+    certifications: 'certificaciones',
   },
   journey: 'Trayectoria',
   projects: 'Proyectos',
   projectsLede:
-    'Trabajo realizado para empresas clientes. Los diagramas son ilustraciones propias: no muestran datos ni pantallas reales.',
+    'Proyectos personales y académicos. Algunos repositorios son privados o forman parte de trabajos de curso.',
   projectsPro: 'Proyectos profesionales',
+  projectsAcademic: 'Proyectos académicos',
   projectsPersonal: 'Proyectos personales',
-  projectsPersonalEmpty: 'Próximamente: pipeline ETL, automatizaciones con n8n…',
+  projectsPersonalEmpty: 'Próximamente: nuevos proyectos publicados en GitHub…',
   projectsPersonalEmptyHint: 'Proyectos propios publicados en GitHub.',
   projectDescriptionPending: '[PENDIENTE]',
   projectUpdated: 'Última actualización',
@@ -58,6 +59,7 @@ const es = {
   caseStudy: {
     proLabel: 'Caso profesional',
     personalLabel: 'Proyecto personal',
+    academicLabel: 'Proyecto académico',
     view: 'Ver proyecto',
     back: 'Todos los proyectos',
     summary: 'Resumen',
@@ -98,31 +100,6 @@ const es = {
   email: 'Email',
   copyEmail: 'Copiar email',
   backToTop: 'Volver arriba',
-  metrics: {
-    title: 'Métricas del sitio',
-    /** {date} se reemplaza por la fecha de la primera visita */
-    since: 'Recolectando datos desde el {date}',
-    total: 'Visitas totales',
-    last30: 'Últimos 30 días',
-    byLang: 'Visitas por idioma',
-    langEs: 'Español',
-    langEn: 'Inglés',
-    langPending: 'Disponible al actualizar la base de datos',
-    chartLabel: 'Visitas por día',
-    visitOne: 'visita',
-    visitMany: 'visitas',
-    tableToggle: 'Ver los datos en una tabla',
-    tableDay: 'Día',
-    tableVisits: 'Visitas',
-    privacy: 'Métricas anónimas: sin cookies ni datos personales. Solo se usa la sesión del navegador para no contar dos veces la misma visita.',
-    loading: 'Cargando métricas…',
-    noData: 'Todavía no hay visitas registradas.',
-    error: 'No pudimos cargar las métricas en este momento.',
-    errorHint: 'El resto del sitio funciona con normalidad.',
-    retry: 'Reintentar',
-    unavailable: 'Métricas no disponibles en esta versión del sitio.',
-    noScript: 'Activa JavaScript para consultar las métricas.',
-  },
   /** Textos que usa js/main.js (se inyectan como JSON en la página) */
   js: {
     themeToLight: 'Cambiar a modo claro',
@@ -176,16 +153,17 @@ const en: UI = {
   about: 'About me',
   aboutStats: {
     years: 'years of professional experience',
-    proProjects: 'professional projects',
-    personalProjects: 'personal projects',
+    projects: 'projects',
+    certifications: 'certifications',
   },
   journey: 'Career path',
   projects: 'Projects',
   projectsLede:
-    'Work delivered for client companies. The diagrams are my own illustrations: they show no real data or screens.',
+    'Personal and academic projects. Some repositories are private or part of coursework.',
   projectsPro: 'Professional projects',
+  projectsAcademic: 'Academic projects',
   projectsPersonal: 'Personal projects',
-  projectsPersonalEmpty: 'Coming soon: an ETL pipeline, n8n automations…',
+  projectsPersonalEmpty: 'Coming soon: new projects published on GitHub…',
   projectsPersonalEmptyHint: 'My own projects, published on GitHub.',
   projectDescriptionPending: '[PENDING]',
   projectUpdated: 'Last updated',
@@ -197,6 +175,7 @@ const en: UI = {
   caseStudy: {
     proLabel: 'Professional case',
     personalLabel: 'Personal project',
+    academicLabel: 'Academic project',
     view: 'View project',
     back: 'All projects',
     summary: 'Overview',
@@ -236,30 +215,6 @@ const en: UI = {
   email: 'Email',
   copyEmail: 'Copy email',
   backToTop: 'Back to top',
-  metrics: {
-    title: 'Site metrics',
-    since: 'Collecting data since {date}',
-    total: 'Total visits',
-    last30: 'Last 30 days',
-    byLang: 'Visits by language',
-    langEs: 'Spanish',
-    langEn: 'English',
-    langPending: 'Available after the database update',
-    chartLabel: 'Visits per day',
-    visitOne: 'visit',
-    visitMany: 'visits',
-    tableToggle: 'View the data as a table',
-    tableDay: 'Day',
-    tableVisits: 'Visits',
-    privacy: 'Anonymous metrics: no cookies or personal data. Only the browser session is used to avoid counting the same visit twice.',
-    loading: 'Loading metrics…',
-    noData: 'No visits recorded yet.',
-    error: 'We couldn’t load the metrics right now.',
-    errorHint: 'The rest of the site works as usual.',
-    retry: 'Try again',
-    unavailable: 'Metrics are not available in this version of the site.',
-    noScript: 'Enable JavaScript to view site metrics.',
-  },
   js: {
     themeToLight: 'Switch to light mode',
     themeToDark: 'Switch to dark mode',
@@ -301,5 +256,5 @@ export function projectPath(lang: Lang, slug: string): string {
 
 /** Nombre del PDF del CV por idioma. */
 export function cvPdfPath(lang: Lang): string {
-  return lang === 'en' ? '/assets/CV_Ana_Medina_Aguirre_EN.pdf' : '/assets/CV_Ana_Medina_Aguirre.pdf';
+  return lang === 'en' ? '/assets/CV_Yaxon_Calle_Castillo_EN.pdf' : '/assets/CV_Yaxon_Calle_Castillo.pdf';
 }

@@ -2,13 +2,10 @@ name: Calidad y despliegue
 
 on:
   push:
-    branches: [main, v2]
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
-  schedule:
-    # 11:17 UTC = 06:17 en Lima. Se activa cuando el workflow llegue a main.
-    - cron: '17 11 * * *'
 
 permissions:
   contents: read
@@ -16,7 +13,6 @@ permissions:
 concurrency:
   group: pages-${{ github.ref }}
   # No cancelar una ejecución en curso: podría cortar un despliegue a medias
-  # (por ejemplo, el build diario coincidiendo con un push a main).
   cancel-in-progress: false
 
 jobs:
@@ -37,31 +33,16 @@ jobs:
         run: npm run build:all
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          PUBLIC_SUPABASE_URL: ${{ secrets.PUBLIC_SUPABASE_URL }}
-          PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
-      - name: Probar lógica de métricas
-        run: npm run test:metrics
-      - name: Verificar permisos reales de Supabase sin sumar visitas
-        run: node scripts/verify-supabase.mjs
-        env:
-          PUBLIC_SUPABASE_URL: ${{ secrets.PUBLIC_SUPABASE_URL }}
-          PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
-          REQUIRE_METRICS: ${{ github.ref == 'refs/heads/main' }}
-      - name: Probar integración con GitHub
-        run: npm run test:github
       - name: Probar cifras y trayectoria de Sobre mí
         run: npm run test:about
       - name: Validar HTML generado
         run: npm run check:html
-      # Solo las rutas de este sitio se comprueban como archivos de dist. Otras
-      # páginas del mismo dominio (p. ej. /pipeline-etl-retail/, dbt docs de otro
-      # repositorio) son sitios aparte y se revisan como enlaces externos.
       - name: Comprobar enlaces internos y anclas
         uses: lycheeverse/lychee-action@v2
         with:
           args: >-
             --offline --include-fragments --index-files index.html
-            --remap 'https://anamedinaaguirre\.github\.io/((?:en/|cv/|proyectos/|assets/|fonts/|css/|js/|_astro/|#).*|)$ file://${{ github.workspace }}/dist/$1'
+            --remap 'https://yax-callecas\.github\.io/((?:en/|cv/|assets/|fonts/|css/|js/|_astro/|#).*|)$ file://${{ github.workspace }}/dist/$1'
             --root-dir "${{ github.workspace }}/dist" "dist/**/*.html"
           lycheeVersion: v0.24.2
           fail: true
@@ -70,13 +51,13 @@ jobs:
         with:
           args: >-
             --config lychee.toml --index-files index.html
-            --remap 'https://anamedinaaguirre\.github\.io/((?:en/|cv/|proyectos/|assets/|fonts/|css/|js/|_astro/|#).*|)$ file://${{ github.workspace }}/dist/$1'
+            --remap 'https://yax-callecas\.github\.io/((?:en/|cv/|assets/|fonts/|css/|js/|_astro/|#).*|)$ file://${{ github.workspace }}/dist/$1'
             --root-dir "${{ github.workspace }}/dist" "dist/**/*.html"
           lycheeVersion: v0.24.2
           fail: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      - name: Lighthouse en portada, CV y páginas de caso
+      - name: Lighthouse en portada y CV
         run: npm run check:lighthouse
         env:
           CHROME_PATH: /usr/bin/google-chrome

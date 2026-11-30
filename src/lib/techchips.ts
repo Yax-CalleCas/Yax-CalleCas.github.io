@@ -2,8 +2,7 @@
  * Chips de tecnología con logo (experiencia y proyectos).
  * Cada nombre se resuelve, en este orden:
  *   1. el logo o glifo de la franja (data/franja.json) cuyo nombre contiene el
- *      chip, eligiendo la coincidencia más larga ("GitHub Actions" antes que
- *      "Git"); así "Odoo 18" usa el logo de Odoo y "Linux Debian" el de Linux;
+ *      chip, eligiendo la coincidencia más larga ("Spring Boot" antes que "Spring");
  *   2. el ícono de esa tecnología en el CV (data/cv.es.json → tecnologias).
  * Si no aparece en ninguno de los dos, el build falla: nunca se muestra una
  * tecnología que no esté en el CV ni un ícono roto.
@@ -11,11 +10,93 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { z } from 'astro/zod';
-import topicsData from '../../data/topics.json';
-import { techStrip, type BeltItem } from './strip';
+import franja from '../../data/franja.json';
 import { getCV } from './cv';
 
 const CHIP_HEIGHT = 20; // px
+
+const color = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
+const item = z
+  .object({
+    nombre: z.string().min(1),
+    logo: z.string().regex(/^[a-z0-9-]+\.(svg|png)$/).optional(),
+    /** Variante oficial para el tema oscuro (mismas proporciones que "logo") */
+    logoOscuro: z.string().regex(/^[a-z0-9-]+\.(svg|png)$/).optional(),
+    glifo: z.string().min(1).optional(),
+    color: color.optional(),
+    colorClaro: color.optional(),
+    alto: z.number().int().min(12).max(40).optional(),
+    intacto: z.boolean().optional(),
+    contorno: z.boolean().optional(),
+    fuente: z.string().min(3),
+    licencia: z.string().min(3),
+  })
+  .refine((i) => Boolean(i.logo) !== Boolean(i.glifo), { message: 'cada ítem lleva "logo" o "glifo" (solo uno)' })
+  .refine((i) => !i.glifo || (i.color && i.colorClaro), { message: 'un glifo necesita "color" y "colorClaro"' })
+  .refine((i) => !i.logoOscuro || i.logo, { message: '"logoOscuro" necesita "logo"' });
+
+const { items } = z.object({ items: z.array(item).min(4) }).parse(franja);
+const techNames = getCV('es').tecnologias.flatMap((g) => g.items.map((i) => i.nombre));
+const sprite = readFileSync(resolve('src/components/IconSprite.astro'), 'utf-8');
+
+/** Proporción ancho/alto del archivo: viewBox del SVG o cabecera IHDR del PNG. */
+function proporcion(archivo: string): number {
+  const ruta = resolve('public/assets/logos', archivo);
+  if (archivo.endsWith('.png')) {
+    const buf = readFileSync(ruta);
+    return buf.readUInt32BE(16) / buf.readUInt32BE(20);
+  }
+  const vb = readFileSync(ruta, 'utf-8').match(/viewBox="([\d.\s-]+)"/);
+  if (!vb) throw new Error(`public/assets/logos/${archivo}: el SVG no tiene viewBox.`);
+  const [, , w, h] = vb[1].trim().split(/\s+/).map(Number);
+  return w / h;
+}
+
+export interface BeltItem {
+  nombre: string;
+  logo?: { src: string; srcOscuro?: string; width: number; height: number };
+  glifo?: { id: string; color: string; colorClaro: string };
+  intacto: boolean;
+  contorno: boolean;
+}
+
+export const techStrip: BeltItem[] = items.map((i) => {
+  if (!techNames.some((name) => name.includes(i.nombre))) {
+    throw new Error(`data/franja.json: "${i.nombre}" no está en las tecnologías de data/cv.es.json.`);
+  }
+  let logo: BeltItem['logo'];
+  if (i.logo) {
+    if (!existsSync(resolve('public/assets/logos', i.logo))) {
+      throw new Error(`data/franja.json: el logo "${i.logo}" no existe en public/assets/logos/.`);
+    }
+    // Solo isotipos cuadrados: un logotipo ancho repetiría el nombre y rompería la fila
+    if (Math.abs(proporcion(i.logo) - 1) > 0.2) {
+      throw new Error(`data/franja.json: "${i.logo}" no es cuadrado; usa el isotipo de la marca o un glifo.`);
+    }
+    const height = i.alto ?? 28;
+    // Caja cuadrada exacta (el CSS centra el logo con object-fit: contain)
+    logo = { src: `/assets/logos/${i.logo}`, height, width: height };
+    if (i.logoOscuro) {
+      if (!existsSync(resolve('public/assets/logos', i.logoOscuro))) {
+        throw new Error(`data/franja.json: el logo "${i.logoOscuro}" no existe en public/assets/logos/.`);
+      }
+      if (Math.abs(proporcion(i.logoOscuro) - proporcion(i.logo)) > 0.01) {
+        throw new Error(`data/franja.json: "${i.logoOscuro}" no tiene las mismas proporciones que "${i.logo}".`);
+      }
+      logo.srcOscuro = `/assets/logos/${i.logoOscuro}`;
+    }
+  }
+  if (i.glifo && !sprite.includes(`id="i-${i.glifo}"`)) {
+    throw new Error(`data/franja.json: el glifo "${i.glifo}" no existe en src/components/IconSprite.astro.`);
+  }
+  return {
+    nombre: i.nombre,
+    logo,
+    glifo: i.glifo ? { id: i.glifo, color: i.color!, colorClaro: i.colorClaro! } : undefined,
+    intacto: Boolean(i.intacto),
+    contorno: Boolean(i.contorno),
+  };
+});
 
 export interface TechChip {
   nombre: string;
@@ -40,69 +121,9 @@ export function techChip(nombre: string, where: string): TechChip {
     };
     return { nombre, logo, glifo: strip.glifo, intacto: strip.intacto };
   }
-  const item = cvItems.find((i) => lower(i.nombre) === lower(nombre)) ?? cvItems.find((i) => lower(i.nombre).includes(lower(nombre)));
-  if (item) return { nombre, icono: item.icono, intacto: false };
+  const found = cvItems.find((i) => lower(i.nombre) === lower(nombre)) ?? cvItems.find((i) => lower(i.nombre).includes(lower(nombre)));
+  if (found) return { nombre, icono: found.icono, intacto: false };
   throw new Error(`${where}: la tecnología "${nombre}" no está en la franja ni en las tecnologías de data/cv.es.json.`);
 }
 
 export const techChips = (nombres: string[], where: string) => nombres.map((n) => techChip(n, where));
-
-/* ---------- Topics de GitHub (proyectos personales) ---------- */
-const color = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
-const topicSchema = z.union([
-  z.object({ ocultar: z.literal(true) }),
-  z.object({
-    nombre: z.string().min(1),
-    logo: z.string().regex(/^[a-z0-9-]+\.(svg|png)$/).optional(),
-    glifo: z.string().min(1).optional(),
-    color: color.optional(),
-    colorClaro: color.optional(),
-    fuente: z.string().min(3).optional(),
-    licencia: z.string().min(3).optional(),
-  }).refine((t) => !(t.logo || t.glifo) || (t.fuente && t.licencia), { message: 'un logo propio necesita "fuente" y "licencia"' })
-    .refine((t) => !t.glifo || (t.color && t.colorClaro), { message: 'un glifo necesita "color" y "colorClaro"' }),
-]);
-const { $comment: _c, ...rawTopics } = topicsData as Record<string, unknown>;
-const topics = z.record(z.string().regex(/^[a-z0-9.+#-]+$/), topicSchema).parse(rawTopics);
-const sprite = readFileSync(resolve('src/components/IconSprite.astro'), 'utf-8');
-
-function ownLogo(file: string, where: string): NonNullable<TechChip['logo']> {
-  const path = resolve('public/assets/logos', file);
-  if (!existsSync(path)) throw new Error(`${where}: el logo "${file}" no existe en public/assets/logos/.`);
-  const vb = readFileSync(path, 'utf-8').match(/viewBox="([\d.\s-]+)"/);
-  const [, , w, h] = (vb ? vb[1].trim().split(/\s+/) : ['0', '0', '1', '1']).map(Number);
-  if (Math.abs(w / h - 1) > 0.2) throw new Error(`${where}: "${file}" no es cuadrado.`);
-  return { src: `/assets/logos/${file}`, width: CHIP_HEIGHT, height: CHIP_HEIGHT };
-}
-
-/**
- * Lenguaje y topics de un repositorio → chips con logo. Oculta los topics
- * genéricos, quita duplicados y hace fallar el build ante un topic sin mapear.
- */
-export function topicChips(tags: string[], repo: string): TechChip[] {
-  const where = `data/topics.json (${repo})`;
-  const chips: TechChip[] = [];
-  for (const tag of tags) {
-    const entry = topics[lower(tag)];
-    if (!entry) throw new Error(`${where}: el topic o lenguaje "${tag}" no está mapeado; agrégalo (o márcalo con "ocultar").`);
-    if ('ocultar' in entry) continue;
-    if (chips.some((c) => c.nombre === entry.nombre)) continue;
-    if (entry.logo) chips.push({ nombre: entry.nombre, logo: ownLogo(entry.logo, where), intacto: false });
-    else if (entry.glifo) {
-      if (!sprite.includes(`id="i-${entry.glifo}"`)) throw new Error(`${where}: el glifo "${entry.glifo}" no existe en el sprite.`);
-      chips.push({ nombre: entry.nombre, glifo: { id: entry.glifo, color: entry.color!, colorClaro: entry.colorClaro! }, intacto: false });
-    } else chips.push(techChip(entry.nombre, where));
-  }
-  return chips;
-}
-
-/** Ícono para un nodo de diagrama: tecnología del CV/franja o, si no, un topic mapeado. */
-export function chipFor(nombre: string, where: string): TechChip {
-  try {
-    return techChip(nombre, where);
-  } catch {
-    const [chip] = topicChips([nombre.toLowerCase().replace(/\s+/g, '-')], where);
-    if (!chip) throw new Error(`${where}: "${nombre}" no tiene ícono.`);
-    return { ...chip, nombre };
-  }
-}

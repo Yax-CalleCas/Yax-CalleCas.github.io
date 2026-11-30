@@ -2,9 +2,10 @@
 import Icon from '../Icon.astro';
 import type { CV } from '../../lib/cv';
 import type { UI } from '../../i18n/ui';
-import { usaLogoDbt } from '../../lib/strip';
+import { techStrip } from '../../lib/techchips';
 interface Props { cv: CV; t: UI }
 const { cv, t } = Astro.props;
+const usaLogoDbt = techStrip.some((i) => i.logo?.src.endsWith('/dbt.png'));
 ---
 <footer class="site-footer">
   <div class="wrap footer-inner">

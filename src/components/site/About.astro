@@ -1,32 +1,27 @@
 ---
 import type { CV } from '../../lib/cv';
 import type { UI } from '../../i18n/ui';
-import { getPersonalProjects } from '../../lib/github.mjs';
-import { fullYearsSince, careerStart, meritValue, journey } from '../../lib/about.mjs';
+import { fullYearsSince, careerStart, journey } from '../../lib/about.mjs';
 interface Props { cv: CV; t: UI }
 const { cv, t } = Astro.props;
 
-// Cifras: todas salen del CV (o de GitHub) en el momento del build.
-const personal = await getPersonalProjects(cv.contacto.github.usuario);
+// Cifras: todas salen del CV en el momento del build.
 const counts = [
   { value: fullYearsSince(careerStart(cv.experiencia)), label: t.aboutStats.years },
-  { value: cv.proyectosProfesionales.length, label: t.aboutStats.proProjects },
-  { value: personal.length, label: t.aboutStats.personalProjects },
+  { value: cv.proyectos.length, label: t.aboutStats.projects },
+  { value: cv.formacion.length, label: t.aboutStats.certifications },
 ].filter((s) => s.value > 0);
-const edu = cv.educacion[0];
-const merit = edu.meritos[0];
 const steps = journey(cv, t.present);
+// Monograma en lugar de retrato: iniciales del nombre corto ("Yaxon Calle" → YC)
+const iniciales = cv.persona.nombreCorto.split(/\s+/).filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 ---
 <section class="step" id="sobre-mi" aria-labelledby="sobre-title">
   <header class="step-head reveal">
     <h2 id="sobre-title">{t.about}</h2>
   </header>
   <div class="about">
-    <figure class="about-photo reveal">
-      <picture>
-        <source srcset="/assets/foto-ana.webp" type="image/webp">
-        <img src="/assets/foto-ana.jpg" width="640" height="640" loading="lazy" decoding="async" alt={cv.persona.foto.alt}>
-      </picture>
+    <figure class="about-photo about-photo--monogram reveal" aria-hidden="true">
+      <span class="monogram">{iniciales}</span>
     </figure>
     <div class="about-text reveal">
       {cv.perfil.map((p) => <p>{p}</p>)}
@@ -44,12 +39,6 @@ const steps = journey(cv, t.present);
             <dd><span class="count" data-count={s.value} aria-hidden="true">{s.value}</span><span class="sr-only">{s.value}</span></dd>
           </div>
         ))}
-        {merit && (
-          <div class="stat-merit">
-            <dt>{edu.institucion} · {merit.detalle}</dt>
-            <dd>{meritValue(merit.titulo)}</dd>
-          </div>
-        )}
       </dl>
       <dl class="facts">
         {cv.ficha.map((f) => <div><dt>{f.etiqueta}</dt><dd>{f.valor}</dd></div>)}

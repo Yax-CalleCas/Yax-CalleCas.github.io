@@ -19,8 +19,8 @@ test('rangos de años', () => {
 });
 
 test('mérito sin prefijo', () => {
-  assert.equal(meritValue('Orden de mérito: Quinto Superior'), 'Quinto Superior');
-  assert.equal(meritValue('Top 20% of class'), 'Top 20% of class');
+  assert.equal(meritValue('Mérito: Primer puesto'), 'Primer puesto');
+  assert.equal(meritValue('Top 10'), 'Top 10');
 });
 
 test('línea de tiempo ordenada, con el cargo actual marcado', () => {

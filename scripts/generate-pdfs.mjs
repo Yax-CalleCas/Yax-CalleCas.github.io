@@ -15,8 +15,8 @@ const DIST = join(process.cwd(), 'dist');
 const PORT = Number(process.env.PDF_PORT || 4329);
 
 const TARGETS = [
-  { route: '/cv/', out: 'assets/CV_Ana_Medina_Aguirre.pdf', lang: 'es' },
-  { route: '/en/cv/', out: 'assets/CV_Ana_Medina_Aguirre_EN.pdf', lang: 'en' },
+  { route: '/cv/', out: 'assets/CV_Yaxon_Calle_Castillo.pdf', lang: 'es' },
+  { route: '/en/cv/', out: 'assets/CV_Yaxon_Calle_Castillo_EN.pdf', lang: 'en' },
 ];
 
 const TYPES = {

@@ -28,7 +28,6 @@ export const cvSchema = z.object({
     /** Frases que rotan en la línea de terminal del hero; la primera es la que queda fija */
     frasesHero: z.array(nonEmpty).min(1),
     ubicacion: nonEmpty,
-    foto: z.object({ alt: nonEmpty }),
   }),
   contacto: z.object({
     email: z.email(),
@@ -41,25 +40,20 @@ export const cvSchema = z.object({
   }),
   perfil: z.array(nonEmpty).min(1),
   ficha: z.array(z.object({ etiqueta: nonEmpty, valor: nonEmpty })).min(1),
-  proyectosProfesionales: z.array(
+  /** Proyectos personales y académicos (no hay páginas de caso) */
+  proyectos: z.array(
     z.object({
       id: nonEmpty,
-      diagrama: z.enum(['asistente', 'dashboards', 'inventario', 'multisede', 'integraciones', 'bpmn']),
-      destacado: z.boolean().optional(),
-      cliente: nonEmpty,
+      estado: z.enum(['personal', 'academico']),
+      tipo: nonEmpty,
       titulo: nonEmpty,
       descripcion: nonEmpty,
-      /** Página de caso de estudio */
-      tipo: nonEmpty,
-      problema: nonEmpty,
-      solucion: nonEmpty,
-      /** Cargo (1 = el primero de "experiencia") del que salen año, rol y estado */
-      experiencia: z.number().int().min(1),
-      /** "Mi trabajo": números de los logros de ese cargo (1 = el primero) */
-      logros: z.array(z.number().int().min(1)).min(1),
+      /** Aclaración breve, p. ej. "Repositorio privado" */
+      nota: nonEmpty.optional(),
+      repo: z.url().optional(),
       tecnologias: z.array(nonEmpty).min(1),
     }),
-  ),
+  ).min(1),
   experiencia: z.array(
     z.object({
       cargo: nonEmpty,
@@ -69,7 +63,7 @@ export const cvSchema = z.object({
       ubicacion: nonEmpty,
       logros: z.array(nonEmpty).min(1),
       /** Tecnologías del cargo (nombres de producto, iguales en ES/EN); se validan en src/lib/techchips.ts */
-      tecnologias: z.array(nonEmpty).min(1),
+      tecnologias: z.array(nonEmpty),
       /** Nombre corto del cargo para las pestañas de Experiencia */
       cargoCorto: nonEmpty,
     }),
@@ -115,13 +109,13 @@ export const cvSchema = z.object({
       z.object({
         cargo: nonEmpty,
         ubicacion: nonEmpty.optional(),
-        /** Uno o más empleadores con el mismo cargo (p. ej. Desarrolladora Web) */
+        /** Uno o más empleadores con el mismo cargo */
         empleadores: z.array(z.object({ empresa: nonEmpty, inicio: yearMonth, fin: yearMonth.nullable() })).min(1),
         logros: z.array(nonEmpty).min(1),
       }),
     ).min(1),
     proyectos: z.array(
-      z.object({ titulo: nonEmpty, estado: nonEmpty.optional(), url: z.url(), logros: z.array(nonEmpty).min(1) }),
+      z.object({ titulo: nonEmpty, estado: nonEmpty.optional(), url: z.url().optional(), logros: z.array(nonEmpty).min(1) }),
     ),
     educacion: z.array(
       z.object({
@@ -149,13 +143,6 @@ function parse(raw: unknown, file: string): CV {
       .join('\n');
     throw new Error(`${file} no cumple el esquema:\n${issues}`);
   }
-  // Las referencias de cada proyecto a su cargo y a sus logros tienen que existir
-  for (const p of result.data.proyectosProfesionales) {
-    const job = result.data.experiencia[p.experiencia - 1];
-    if (!job) throw new Error(`${file}: el proyecto "${p.id}" apunta al cargo ${p.experiencia}, que no existe.`);
-    const bad = p.logros.filter((n) => n > job.logros.length);
-    if (bad.length) throw new Error(`${file}: el proyecto "${p.id}" usa logros inexistentes del cargo ${p.experiencia}: ${bad.join(', ')}.`);
-  }
   // El CV y la sección Experiencia no pueden contradecirse en las fechas
   const periods = new Set(result.data.experiencia.map((j) => `${j.inicio}|${j.fin}`));
   for (const e of result.data.cvDoc.experiencia.flatMap((j) => j.empleadores)) {
@@ -179,7 +166,7 @@ const sources: Record<Lang, CV> = {
 function checkParity(a: CV, b: CV) {
   const shape = (cv: CV) =>
     JSON.stringify({
-      proyectos: cv.proyectosProfesionales.map((p) => [p.id, p.diagrama, p.tecnologias, p.experiencia, p.logros]),
+      proyectos: cv.proyectos.map((p) => [p.id, p.estado, p.tecnologias, !!p.repo]),
       experiencia: cv.experiencia.map((j) => [j.inicio, j.fin, j.logros.length, j.tecnologias]),
       tecnologias: cv.tecnologias.map((g) => [g.id, g.items.map((i) => i.icono)]),
       competencias: cv.competencias.map((c) => c.icono),

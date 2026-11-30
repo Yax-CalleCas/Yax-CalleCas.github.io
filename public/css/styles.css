@@ -549,6 +549,22 @@ a:hover { text-decoration-thickness: 2px; }
   border: 2px solid var(--accent);
   border-radius: var(--r-lg);
 }
+/* Sin foto: monograma con las iniciales, con el mismo marco */
+.about-photo--monogram {
+  display: grid; place-items: center;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(circle at 30% 25%, var(--accent-soft), transparent 60%),
+    var(--surface);
+}
+.monogram {
+  font-family: var(--font-display); font-weight: 800; font-stretch: 112%;
+  font-size: clamp(3rem, 2rem + 5vw, 5rem);
+  letter-spacing: 0.02em;
+  color: var(--accent);
+  line-height: 1;
+}
 .about-text { display: grid; gap: 1em; max-width: 38rem; font-size: var(--fs-md); }
 .about-text p:first-child { color: var(--text); }
 .facts {
@@ -684,6 +700,9 @@ a:hover { text-decoration-thickness: 2px; }
 .personal-project .project-body > .pcard-link { align-self: flex-start; }
 .pcard-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
 .pcard-top .status-badge { margin: 0; }
+/* Aclaración neutra (p. ej. "Repositorio privado"): no es un estado en curso */
+.status-badge--soft { background: var(--surface-2); color: var(--muted); }
+.status-badge--soft .ic { width: 14px; height: 14px; }
 .pcard-link { margin-top: auto; }
 .project-updated { color: var(--muted); font-size: var(--fs-sm); }
 .project-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
@@ -1127,7 +1146,7 @@ html:not(.js) .metrics-body, html:not(.js) .metrics-state { display: none; }
 }
 /* El tamaño sale de los atributos width/height (los calcula strip.ts) */
 .belt-logo { flex: none; pointer-events: none; aspect-ratio: 1; object-fit: contain; }
-/* Logos con variante oficial para tema oscuro (Odoo): una u otra según el tema */
+/* Logos con variante oficial para tema oscuro: una u otra según el tema */
 .belt-logo--claro { display: none; }
 :root[data-theme="light"] .belt-logo--claro { display: block; }
 :root[data-theme="light"] .belt-logo--oscuro { display: none; }
@@ -1437,7 +1456,7 @@ html:not(.js) .metrics-body, html:not(.js) .metrics-state { display: none; }
   .tech-chips li:hover :is(.chip-logo, .chip-glyph, .chip-icon) { transform: rotate(-8deg) scale(1.15); }
   .tech-chips li.is-intacto:hover .chip-logo { transform: scale(1.15); }
   .chips li:hover .ic, .belt-set li:hover :is(.belt-logo, .belt-glyph) { transform: rotate(-8deg) scale(1.18); }
-  /* dbt y Odoo: sus reglas de marca no permiten rotar el logo; solo crece */
+  /* Marcas que no permiten rotar el logo (intacto): solo crece */
   .belt-set li.is-intacto:hover .belt-logo { transform: scale(1.18); }
 }
 @media (prefers-reduced-motion: reduce) { .fx-spot, .fx-glow, .fx-ring { display: none; } }
