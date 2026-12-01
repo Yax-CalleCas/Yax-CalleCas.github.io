@@ -5,6 +5,8 @@ module.exports = {
       url: [
         'http://localhost/', 'http://localhost/en/',
         'http://localhost/cv/', 'http://localhost/en/cv/',
+        'http://localhost/proyectos/hotel-pms/', 'http://localhost/en/projects/hotel-pms/',
+        'http://localhost/proyectos/agrocorp/', 'http://localhost/en/projects/agrocorp/',
       ],
       numberOfRuns: 3,
       settings: { chromeFlags: '--headless --no-sandbox' },

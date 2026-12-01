@@ -73,7 +73,7 @@
         "10 test classes against a real PostgreSQL 18 with Testcontainers, including payment concurrency and security.",
         "Deployed on Render with a Neon database and a connection pool tuned to the free tier."
       ],
-      "nota": "Private repository",
+      "nota": "Source available",
       "tecnologias": [
         "Java",
         "Spring Boot",
@@ -83,7 +83,108 @@
         "SwiftUI",
         "Docker",
         "Flyway"
-      ]
+      ],
+      "repo": "https://github.com/Yax-CalleCas/ApiHotelYax",
+      "caso": {
+        "problema": "Two receptionists could sell the same room at the same time. An if (available) check in Java does not protect against concurrency: between validation and the INSERT there is a window in which another request can book the same room. With 3 locations and simultaneous check-ins, the bug was a matter of time.",
+        "solucion": "The rule lives in PostgreSQL, not in the service: an EXCLUDE USING gist constraint over the date range per room. It is atomic, evaluated by the engine, and cannot be bypassed by faulty code. The range is half-open [), so checking out on the 15th and checking in on the 15th do not collide.",
+        "periodo": "2026",
+        "rol": "Full-stack development",
+        "flujo": [
+          {
+            "texto": "Availability search",
+            "tech": "PostgreSQL"
+          },
+          {
+            "texto": "Pending booking (30 min)"
+          },
+          {
+            "texto": "50% deposit",
+            "tech": "JWT"
+          },
+          {
+            "texto": "Reception approves payment"
+          },
+          {
+            "texto": "Check-in and folio charges"
+          },
+          {
+            "texto": "Check-out and housekeeping"
+          }
+        ],
+        "flujoNota": "Each step moves the room state machine. Check-out leaves the room in CLEANING, never directly AVAILABLE: only housekeeping releases it.",
+        "decisiones": [
+          {
+            "titulo": "Booking and stay are separate entities",
+            "detalle": "A booking is a commercial commitment; a stay is actual occupancy. Separating them allows selling into the future and catching overbooking before the guest arrives."
+          },
+          {
+            "titulo": "Money is a running account, not a total",
+            "detalle": "Charges add, payments subtract, and a trigger keeps the folio balance. Storing a total on the booking would make it impossible to add a minibar at 2 a.m."
+          },
+          {
+            "titulo": "Immutable audit through triggers",
+            "detalle": "Payment, login-attempt and state-change tables reject UPDATE and DELETE. An attempt returns 409 AUDITORIA_INMUTABLE."
+          },
+          {
+            "titulo": "Roles are data, not an enum",
+            "detalle": "role, permission and role_permission let an admin create a new role from the panel with no recompile or redeploy."
+          }
+        ]
+      },
+      "panel": {
+        "titulo": "Operations panel",
+        "subtitulo": "Occupancy, rate and bookings per day",
+        "kpis": [
+          {
+            "etiqueta": "Occupancy",
+            "valor": "82%",
+            "nota": "+4 pts vs. last week"
+          },
+          {
+            "etiqueta": "ADR",
+            "valor": "S/ 240",
+            "nota": "Average daily rate"
+          },
+          {
+            "etiqueta": "RevPAR",
+            "valor": "S/ 197",
+            "nota": "Revenue per room"
+          }
+        ],
+        "series": [
+          {
+            "label": "Mon",
+            "value": 62
+          },
+          {
+            "label": "Tue",
+            "value": 71
+          },
+          {
+            "label": "Wed",
+            "value": 58
+          },
+          {
+            "label": "Thu",
+            "value": 76
+          },
+          {
+            "label": "Fri",
+            "value": 92
+          },
+          {
+            "label": "Sat",
+            "value": 98
+          },
+          {
+            "label": "Sun",
+            "value": 84
+          }
+        ],
+        "seriesTitulo": "Confirmed bookings per day",
+        "seriesUnidad": "bookings"
+      }
     },
     {
       "id": "agrocorp",
@@ -106,7 +207,99 @@
         "Angular",
         "SwiftUI",
         "Docker"
-      ]
+      ],
+      "repo": "https://github.com/Yax-CalleCas/AgroCorp-mango-piura",
+      "caso": {
+        "problema": "A payment must never be lost or marked as paid without evidence. With two systems that do not share a transaction —the database and RabbitMQ— publishing an event after the commit leaves a window where the payment exists but the rest of the system never finds out.",
+        "solucion": "Transactional outbox pattern: the event is written in the same transaction as the payment, and a relay publishes it afterwards. If RabbitMQ is down, the event stays pending and is retried; the transaction is already committed. Payment verification sits behind a port with two adapters, and on any doubt the payment stays in VERIFYING, never approved.",
+        "periodo": "2026",
+        "rol": "Backend and mobile development",
+        "flujo": [
+          {
+            "texto": "Customer places order",
+            "tech": "PostgreSQL"
+          },
+          {
+            "texto": "Server computes totals"
+          },
+          {
+            "texto": "HMAC-signed QR"
+          },
+          {
+            "texto": "Customer declares payment"
+          },
+          {
+            "texto": "Reconciliation verifies"
+          },
+          {
+            "texto": "Order becomes paid"
+          }
+        ],
+        "flujoNota": "The server always computes the amount and confirmation never happens on the device: if the customer could mark the payment as done, the QR would prove nothing.",
+        "decisiones": [
+          {
+            "titulo": "RabbitMQ instead of Kafka",
+            "detalle": "It is a step-by-step transactional workflow with thousands of messages per second, not a stream of millions. RabbitMQ already provides retry queues and a DLQ with no extra infrastructure. The threshold to migrate is documented."
+          },
+          {
+            "titulo": "Lockout by account and also by IP",
+            "detalle": "Per account stops an attacker from rotating IPs; per IP stops a third party from locking out a legitimate user. Counting is atomic through pessimistic locking."
+          },
+          {
+            "titulo": "User enumeration prevention",
+            "detalle": "A nonexistent email runs BCrypt against a dummy hash and returns the same status, body and timing as a wrong password."
+          },
+          {
+            "titulo": "Nothing is marked paid without evidence",
+            "detalle": "If the provider fails or does not respond, the payment stays in verification. There is a single validation rule and it is idempotent per operation code."
+          }
+        ]
+      },
+      "panel": {
+        "titulo": "Reconciliation panel",
+        "subtitulo": "Payments by state and daily volume",
+        "kpis": [
+          {
+            "etiqueta": "Paid orders",
+            "valor": "128",
+            "nota": "+12 vs. yesterday"
+          },
+          {
+            "etiqueta": "Verifying",
+            "valor": "7",
+            "nota": "Need review"
+          },
+          {
+            "etiqueta": "Reconciled amount",
+            "valor": "S/ 33.1k",
+            "nota": "Last 30 days"
+          }
+        ],
+        "series": [
+          {
+            "label": "Wk 1",
+            "value": 22
+          },
+          {
+            "label": "Wk 2",
+            "value": 31
+          },
+          {
+            "label": "Wk 3",
+            "value": 27
+          },
+          {
+            "label": "Wk 4",
+            "value": 48
+          },
+          {
+            "label": "Wk 5",
+            "value": 41
+          }
+        ],
+        "seriesTitulo": "Reconciled payments per week",
+        "seriesUnidad": "payments"
+      }
     }
   ],
   "experiencia": [

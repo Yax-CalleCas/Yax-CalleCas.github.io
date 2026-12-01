@@ -4,12 +4,14 @@ Portafolio estático de desarrollo de software, en español/inglés, con tema cl
 
 ```
 data/cv.es.json, cv.en.json   contenido del portafolio y CV
-src/components/              secciones y diagrama del hero
+data/visits.json             tráfico del repositorio (lo actualiza el workflow)
+src/components/              secciones, gráfico de barras y páginas de proyecto
 src/i18n/                    textos de interfaz y del diagrama por idioma
 src/lib/                     validación (zod) y chips de tecnología
-src/pages/                   /, /en/, /cv/, /en/cv/
+src/pages/                   /, /en/, /cv/, /en/cv/, /proyectos/<id>/, /en/projects/<id>/
 public/                      estilos, JS, fuentes e imágenes
 scripts/generate-pdfs.mjs    generación de PDF A4
+scripts/update-visits.mjs    visitas del repositorio desde la API de GitHub
 .github/workflows/pages.yml  controles de calidad y publicación
 ```
 
@@ -63,6 +65,22 @@ Los nombres de tecnologías y de certificaciones deben ser **idénticos en ES/EN
 `data/franja.json` define la franja bajo el hero. El build falla si un nombre no está en `tecnologias` de `cv.es.json`, si un logo no existe en `public/assets/logos/` o si un glifo no existe en el sprite. Los logos deben ser isotipos cuadrados.
 
 Los chips de experiencia y proyectos se resuelven en este orden: logo de la franja, glifo de la franja, ícono del CV. Una tecnología sin ícono hace fallar el build (nunca se muestra un ícono roto).
+
+## Páginas de proyecto
+
+Cada proyecto con el campo `caso` genera `/proyectos/<id>/` y `/en/projects/<id>/` con:
+
+- **Cómo funciona**: el flujo del negocio (no el stack) en pasos numerados.
+- **Problema → Solución**: la decisión que resolvió el problema.
+- **Decisiones técnicas**: por qué se eligió cada cosa, en una lista de definiciones.
+- **Mi trabajo**: los logros de la tarjeta.
+- **Panel ilustrativo** (`panel`): tres cifras y una serie diaria. Son **datos de ejemplo** y así se declara en la página.
+
+La tarjeta de la portada enlaza a esa página; si el proyecto no tiene `caso`, enlaza a `repo`.
+
+## Panel de visitas
+
+`data/visits.json` guarda el tráfico del repositorio. El workflow ejecuta `scripts/update-visits.mjs` en cada build y con el cron diario; ese script pide a la API de GitHub los clones de los últimos 14 días y sobrescribe el archivo (no se versiona su contenido entre builds, el workflow lo regenera). Si no hay token o la API falla, se muestra el último dato guardado o el estado vacío, nunca cifras inventadas.
 
 ## CV de una página
 

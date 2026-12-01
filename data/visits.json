@@ -1,0 +1,6 @@
+{
+  "total": 0,
+  "updated": null,
+  "days": [],
+  "$comment": "Lo actualiza scripts/update-visits.mjs con datos de la API de GitHub (clones del repositorio). El build solo lee este archivo."
+}

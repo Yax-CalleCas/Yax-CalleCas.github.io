@@ -1,0 +1,51 @@
+---
+/**
+ * Gráfico de barras simple, sin dependencias.
+ * - El eje arranca en cero y cada barra lleva su valor cuando hay sitio.
+ * - Se accede con teclado (← → Inicio Fin) y se anuncia a lectores de pantalla.
+ * - Incluye una tabla equivalente para quien prefiera datos crudos.
+ */
+interface Props {
+  items: { label: string; value: number }[];
+  title: string;
+  unit: string;
+  tableToggle: string;
+  tableDay: string;
+  tableValue: string;
+  id?: string;
+}
+const { items, title, unit, tableToggle, tableDay, tableValue, id = 'chart' } = Astro.props;
+const max = Math.max(1, ...items.map((i) => i.value));
+const total = items.reduce((a, b) => a + b.value, 0);
+const showAll = items.length <= 8;
+const lastIndex = items.length - 1;
+const maxIndex = items.findIndex((i) => i.value === max);
+const pct = (v: number) => (v / max) * 100;
+// Etiquetado selectivo: con muchas barras, solo el máximo y el último
+const labelled = (i: number) => showAll || i === lastIndex || (i === maxIndex && items.length <= 12);
+const aria = items.map((i) => `${i.label}: ${i.value} ${unit}`).join('; ');
+---
+<figure class="barchart" id={id}>
+  <figcaption class="barchart-title">{title}</figcaption>
+  <div class="barchart-plot" tabindex="0" role="group" aria-label={`${title}. ${aria}`} data-barchart>
+    {items.map((it, i) => (
+      <div class="barchart-col" data-barchart-col tabindex="-1" aria-label={`${it.label}: ${it.value} ${unit}`}>
+        {labelled(i) && <span class="barchart-value" aria-hidden="true">{it.value}</span>}
+        <span class="barchart-bar" style={`--h:${pct(it.value)}%`} aria-hidden="true"></span>
+        <span class="barchart-label" aria-hidden="true">{it.label}</span>
+      </div>
+    ))}
+  </div>
+  <details class="barchart-table">
+    <summary>{tableToggle}</summary>
+    <table>
+      <thead><tr><th scope="col">{tableDay}</th><th scope="col">{tableValue}</th></tr></thead>
+      <tbody>
+        {items.map((it) => (
+          <tr><td>{it.label}</td><td>{it.value}</td></tr>
+        ))}
+      </tbody>
+      <tfoot><tr><th scope="row">Total</th><td>{total}</td></tr></tfoot>
+    </table>
+  </details>
+</figure>

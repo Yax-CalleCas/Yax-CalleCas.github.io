@@ -55,6 +55,29 @@ export const cvSchema = z.object({
       repo: z.url().optional(),
       demo: z.url().optional(),
       tecnologias: z.array(nonEmpty).min(1),
+      /** Página de caso: resumen, flujo de negocio y decisiones */
+      caso: z
+        .object({
+          problema: nonEmpty,
+          solucion: nonEmpty,
+          periodo: nonEmpty,
+          rol: nonEmpty,
+          flujo: z.array(z.object({ texto: nonEmpty, tech: nonEmpty.optional() })).min(2),
+          flujoNota: nonEmpty.optional(),
+          decisiones: z.array(z.object({ titulo: nonEmpty, detalle: nonEmpty })).min(1),
+        })
+        .optional(),
+      /** Panel ilustrativo: cifras y serie diaria (datos de ejemplo) */
+      panel: z
+        .object({
+          titulo: nonEmpty,
+          subtitulo: nonEmpty,
+          kpis: z.array(z.object({ etiqueta: nonEmpty, valor: nonEmpty, nota: nonEmpty })).min(1),
+          series: z.array(z.object({ label: nonEmpty, value: z.number().nonnegative() })).min(2),
+          seriesTitulo: nonEmpty,
+          seriesUnidad: nonEmpty,
+        })
+        .optional(),
     }),
   ).min(1),
   experiencia: z.array(
@@ -169,7 +192,7 @@ const sources: Record<Lang, CV> = {
 function checkParity(a: CV, b: CV) {
   const shape = (cv: CV) =>
     JSON.stringify({
-      proyectos: cv.proyectos.map((p) => [p.id, p.estado, p.tecnologias, !!p.repo, p.logros.length]),
+      proyectos: cv.proyectos.map((p) => [p.id, p.estado, p.tecnologias, !!p.repo, p.logros.length, !!p.caso, p.panel?.series.length ?? 0]),
       experiencia: cv.experiencia.map((j) => [j.inicio, j.fin, j.logros.length, j.tecnologias]),
       tecnologias: cv.tecnologias.map((g) => [g.id, g.items.map((i) => i.icono)]),
       competencias: cv.competencias.map((c) => c.icono),

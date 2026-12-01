@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # 11:17 UTC = 06:17 en Lima. Mantiene las visitas del panel al día.
+    - cron: '17 11 * * *'
 
 permissions:
   contents: read
@@ -29,6 +32,11 @@ jobs:
       - run: npm ci
       - name: Instalar Chromium para los PDF
         run: npx playwright install --with-deps chromium
+      - name: Actualizar visitas del repositorio
+        run: node scripts/update-visits.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        continue-on-error: true
       - name: Generar web y ambos PDF
         run: npm run build:all
         env:
@@ -42,7 +50,7 @@ jobs:
         with:
           args: >-
             --offline --include-fragments --index-files index.html
-            --remap 'https://yax-callecas\.github\.io/((?:en/|cv/|assets/|fonts/|css/|js/|_astro/|#).*|)$ file://${{ github.workspace }}/dist/$1'
+            --remap 'https://yax-callecas\.github\.io/((?:en/|cv/|proyectos/|assets/|fonts/|css/|js/|_astro/|#).*|)$ file://${{ github.workspace }}/dist/$1'
             --root-dir "${{ github.workspace }}/dist" "dist/**/*.html"
           lycheeVersion: v0.24.2
           fail: true
@@ -51,13 +59,13 @@ jobs:
         with:
           args: >-
             --config lychee.toml --index-files index.html
-            --remap 'https://yax-callecas\.github\.io/((?:en/|cv/|assets/|fonts/|css/|js/|_astro/|#).*|)$ file://${{ github.workspace }}/dist/$1'
+            --remap 'https://yax-callecas\.github\.io/((?:en/|cv/|proyectos/|assets/|fonts/|css/|js/|_astro/|#).*|)$ file://${{ github.workspace }}/dist/$1'
             --root-dir "${{ github.workspace }}/dist" "dist/**/*.html"
           lycheeVersion: v0.24.2
           fail: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      - name: Lighthouse en portada y CV
+      - name: Lighthouse en portada, CV y proyectos
         run: npm run check:lighthouse
         env:
           CHROME_PATH: /usr/bin/google-chrome

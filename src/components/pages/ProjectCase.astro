@@ -1,0 +1,158 @@
+---
+/**
+ * Página de detalle de un proyecto: recorrido del negocio, problema, solución,
+ * decisiones técnicas y panel ilustrativo. Sin dependencias de cliente.
+ */
+import Base from '../../layouts/Base.astro';
+import Header from '../site/Header.astro';
+import Footer from '../site/Footer.astro';
+import Icon from '../Icon.astro';
+import TechChips from '../TechChips.astro';
+import BarChart from '../BarChart.astro';
+import { getCV, type Lang } from '../../lib/cv';
+import { useUI, routes, projectPath } from '../../i18n/ui';
+import { techChips } from '../../lib/techchips';
+
+interface Props { lang: Lang; id: string }
+const { lang, id } = Astro.props;
+const cv = getCV(lang);
+const t = useUI(lang);
+const other: Lang = lang === 'es' ? 'en' : 'es';
+const cp = t.casePage;
+
+const index = cv.proyectos.findIndex((p) => p.id === id);
+const p = cv.proyectos[index];
+const next = cv.proyectos[(index + 1) % cv.proyectos.length];
+const chips = techChips(p.tecnologias, `data/cv.${lang}.json (proyecto ${p.id})`);
+const home = routes.home[lang];
+const title = `${p.titulo} | ${cv.persona.nombreCorto}`;
+const description = p.caso?.problema ?? p.descripcion;
+const estado = p.estado === 'personal' ? t.statusPersonal : t.statusAcademic;
+---
+<Base cv={cv} title={title} description={description} path={projectPath(lang, p.id)}
+  alternates={{ es: projectPath('es', p.id), en: projectPath('en', p.id) }}>
+  <Header cv={cv} t={t} altHref={projectPath(other, p.id)} base={home} />
+  <main id="contenido" class="case" tabindex="-1">
+    <div class="wrap case-content">
+      <section class="case-hero" aria-labelledby="case-title">
+        <a class="case-back" href={`${home}#proyectos`}><span aria-hidden="true">←</span> {cp.back}</a>
+        <p class="pj-kind">{estado}{p.tipo && <span> · {p.tipo}</span>}</p>
+        <div class="case-head">
+          <div>
+            <h1 id="case-title">{p.titulo}</h1>
+            <p class="case-sub">{p.descripcion}</p>
+          </div>
+          {p.nota && <p class="status-badge status-badge--soft"><span aria-hidden="true"><Icon name={p.estado === 'personal' ? 'lock' : 'grad'} /></span>{p.nota}</p>}
+        </div>
+      </section>
+
+      {p.caso && (
+        <section class="case-flow" aria-labelledby="case-flow-title">
+          <h2 id="case-flow-title">{cp.flow}</h2>
+          <ol class="flowline">
+            {p.caso.flujo.map((n, i) => (
+              <li class="flowline-step">
+                <span class="flowline-num" aria-hidden="true">{i + 1}</span>
+                <span class="flowline-text">{n.texto}</span>
+                {n.tech && <span class="flowline-tech">{n.tech}</span>}
+              </li>
+            ))}
+          </ol>
+          {p.caso.flujoNota && <p class="case-flow-note">{p.caso.flujoNota}</p>}
+        </section>
+      )}
+
+      <div class="case-body">
+        <div class="case-main">
+          {p.caso && (
+            <>
+              <section class="case-block" aria-labelledby="case-ps">
+                <h2 id="case-ps">{cp.problem} <span aria-hidden="true">→</span> {cp.solution}</h2>
+                <div class="case-ps">
+                  <div><h3>{cp.problem}</h3><p>{p.caso.problema}</p></div>
+                  <div><h3>{cp.solution}</h3><p>{p.caso.solucion}</p></div>
+                </div>
+              </section>
+
+              <section class="case-block" aria-labelledby="case-dec">
+                <h2 id="case-dec">{cp.decisions}</h2>
+                <dl class="decision-list">
+                  {p.caso.decisiones.map((d) => (
+                    <div>
+                      <dt>{d.titulo}</dt>
+                      <dd>{d.detalle}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            </>
+          )}
+
+          <section class="case-block" aria-labelledby="case-work">
+            <h2 id="case-work">{cp.work}</h2>
+            <ul class="work-list">
+              {p.logros.map((w) => <li><span class="work-check" aria-hidden="true"><Icon name="check" /></span><span>{w}</span></li>)}
+            </ul>
+          </section>
+        </div>
+
+        <aside class="case-facts fx-card" aria-labelledby="case-details">
+          <h2 id="case-details">{cp.details}</h2>
+          <dl>
+            {p.caso && <div><dt>{cp.period}</dt><dd>{p.caso.periodo}</dd></div>}
+            {p.caso && <div><dt>{cp.role}</dt><dd>{p.caso.rol}</dd></div>}
+            <div><dt>{cp.type}</dt><dd>{p.tipo}</dd></div>
+            <div><dt>{cp.status}</dt><dd>{estado}</dd></div>
+          </dl>
+          <h3>{cp.stack}</h3>
+          <TechChips chips={chips} label={cp.stack} />
+          {p.repo && (
+            <div class="case-links">
+              <a class="btn btn-primary btn-sm" href={p.repo} target="_blank" rel="noopener noreferrer">
+                <Icon name="github" />{cp.code}<span class="sr-only"> {t.newTab}</span>
+              </a>
+            </div>
+          )}
+        </aside>
+      </div>
+
+      {p.panel && (
+        <section class="case-panel" aria-labelledby="case-panel-title">
+          <div class="pjpanel">
+            <div class="pjpanel-head">
+              <h3 id="case-panel-title">{p.panel.titulo}</h3>
+              <p class="pjpanel-sub">{p.panel.subtitulo}</p>
+            </div>
+            <dl class="pjpanel-kpis">
+              {p.panel.kpis.map((k) => (
+                <div>
+                  <dt>{k.etiqueta}</dt>
+                  <dd>{k.valor}<span class="kpi-nota">{k.nota}</span></dd>
+                </div>
+              ))}
+            </dl>
+            <BarChart
+              items={p.panel.series}
+              title={p.panel.seriesTitulo}
+              unit={p.panel.seriesUnidad}
+              tableToggle={t.chartTableToggle}
+              tableDay={t.chartTableLabel}
+              tableValue={t.chartTableValue}
+              id={`panel-${p.id}`}
+            />
+            <p class="pjpanel-note"><Icon name="shield" />{t.projectPanelNote}</p>
+          </div>
+        </section>
+      )}
+
+      <a class="case-next" href={projectPath(lang, next.id)}>
+        <span>{cp.next}</span>
+        <strong>{next.titulo}</strong>
+        <span class="view-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </main>
+  <Footer cv={cv} t={t} />
+  <script type="application/json" id="ui-strings" set:html={JSON.stringify(t.js)} />
+  <script is:inline src="/js/main.js" defer></script>
+</Base>

@@ -2,13 +2,16 @@
 import Icon from '../Icon.astro';
 import TechChips from '../TechChips.astro';
 import type { CV } from '../../lib/cv';
-import type { UI } from '../../i18n/ui';
+import { projectPath, type UI } from '../../i18n/ui';
 import { techChips } from '../../lib/techchips';
 interface Props { cv: CV; t: UI }
 const { cv, t } = Astro.props;
 const projects = cv.proyectos.map((p) => ({
   ...p,
   chips: techChips(p.tecnologias, `data/cv.${cv.lang}.json (proyecto ${p.id})`),
+  // Con página de detalle, el botón lleva al caso; si no, al código
+  href: p.caso ? projectPath(cv.lang, p.id) : p.repo,
+  external: !p.caso && Boolean(p.repo),
 }));
 ---
 <section class="step" id="proyectos" aria-labelledby="proyectos-title">
@@ -30,9 +33,9 @@ const projects = cv.proyectos.map((p) => ({
           <p>{p.descripcion}</p>
           <ul class="xp-points project-points">{p.logros.map((l) => <li>{l}</li>)}</ul>
           {p.chips.length > 0 && <TechChips chips={p.chips} label={t.techUsed} />}
-          {p.repo && (
-            <a class="view-link pcard-link" href={p.repo} target="_blank" rel="noopener noreferrer">
-              {t.projectCode}<span class="sr-only">: {p.titulo} {t.newTab}</span><span class="view-arrow" aria-hidden="true">→</span>
+          {p.href && (
+            <a class="view-link pcard-link" href={p.href} target={p.external ? '_blank' : undefined} rel={p.external ? 'noopener noreferrer' : undefined}>
+              {p.caso ? t.caseStudy.view : t.projectCode}<span class="sr-only">: {p.titulo}{p.external ? ` ${t.newTab}` : ''}</span><span class="view-arrow" aria-hidden="true">→</span>
             </a>
           )}
         </div>

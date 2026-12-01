@@ -73,7 +73,7 @@
         "10 clases de prueba contra PostgreSQL 18 real con Testcontainers, incluidas concurrencia de pagos y seguridad.",
         "Desplegado en Render con base Neon, pool de conexiones ajustado al plan gratuito."
       ],
-      "nota": "Repositorio privado",
+      "nota": "Código disponible",
       "tecnologias": [
         "Java",
         "Spring Boot",
@@ -83,7 +83,108 @@
         "SwiftUI",
         "Docker",
         "Flyway"
-      ]
+      ],
+      "repo": "https://github.com/Yax-CalleCas/ApiHotelYax",
+      "caso": {
+        "problema": "Dos recepcionistas podían vender la misma habitación al mismo tiempo. Un if (disponible) en Java no protege contra concurrencia: entre la validación y el INSERT hay una ventana en la que otra petición puede reservar la misma habitación. Con 3 sedes y check-ins simultáneos, el error era cuestión de tiempo.",
+        "solucion": "La regla vive en PostgreSQL, no en el servicio: una restricción EXCLUDE USING gist sobre el rango de fechas por habitación. Es atómica, la evalúa el motor y no se puede saltar con código con errores. El rango es semiabierto [), así que quien sale el 15 y quien entra el 15 no colisionan.",
+        "periodo": "2026",
+        "rol": "Desarrollo full-stack",
+        "flujo": [
+          {
+            "texto": "Búsqueda de disponibilidad",
+            "tech": "PostgreSQL"
+          },
+          {
+            "texto": "Reserva pendiente (30 min)"
+          },
+          {
+            "texto": "Depósito del 50 %",
+            "tech": "JWT"
+          },
+          {
+            "texto": "Recepción aprueba el pago"
+          },
+          {
+            "texto": "Check-in y cargos al folio"
+          },
+          {
+            "texto": "Check-out y limpieza"
+          }
+        ],
+        "flujoNota": "Cada paso mueve la máquina de estados de la habitación. El check-out la deja en LIMPIEZA, nunca directamente en DISPONIBLE: solo housekeeping la libera.",
+        "decisiones": [
+          {
+            "titulo": "Reserva y estadía son entidades distintas",
+            "detalle": "La reserva es un compromiso comercial; la estadía, la ocupación real. Separarlas permite vender a futuro y detectar sobreventa antes de que llegue el huésped."
+          },
+          {
+            "titulo": "El dinero es una cuenta corriente, no un total",
+            "detalle": "Cargos suman, pagos restan y un trigger mantiene el saldo del folio. Guardar un total en la reserva impediría registrar un minibar a las 2 a. m."
+          },
+          {
+            "titulo": "Auditoría inmutable por triggers",
+            "detalle": "Las tablas de pagos, intentos de login y cambios de estado rechazan UPDATE y DELETE. Un intento devuelve 409 AUDITORIA_INMUTABLE."
+          },
+          {
+            "titulo": "Los roles son datos, no un enum",
+            "detalle": "rol, permiso y rol_permiso permiten crear un rol nuevo desde el panel sin recompilar ni desplegar."
+          }
+        ]
+      },
+      "panel": {
+        "titulo": "Panel de operación",
+        "subtitulo": "Ocupación, tarifa y reservas por día",
+        "kpis": [
+          {
+            "etiqueta": "Ocupación",
+            "valor": "82 %",
+            "nota": "+4 pts vs. semana previa"
+          },
+          {
+            "etiqueta": "ADR",
+            "valor": "S/ 240",
+            "nota": "Tarifa media por noche"
+          },
+          {
+            "etiqueta": "RevPAR",
+            "valor": "S/ 197",
+            "nota": "Ingreso por habitación"
+          }
+        ],
+        "series": [
+          {
+            "label": "Lun",
+            "value": 62
+          },
+          {
+            "label": "Mar",
+            "value": 71
+          },
+          {
+            "label": "Mié",
+            "value": 58
+          },
+          {
+            "label": "Jue",
+            "value": 76
+          },
+          {
+            "label": "Vie",
+            "value": 92
+          },
+          {
+            "label": "Sáb",
+            "value": 98
+          },
+          {
+            "label": "Dom",
+            "value": 84
+          }
+        ],
+        "seriesTitulo": "Reservas confirmadas por día",
+        "seriesUnidad": "reservas"
+      }
     },
     {
       "id": "agrocorp",
@@ -106,7 +207,99 @@
         "Angular",
         "SwiftUI",
         "Docker"
-      ]
+      ],
+      "repo": "https://github.com/Yax-CalleCas/AgroCorp-mango-piura",
+      "caso": {
+        "problema": "El pago de un pedido no puede perderse ni marcarse como pagado sin evidencia. Con dos sistemas que no comparten transacción —la base y RabbitMQ— cualquier publicación de evento después del commit deja una ventana en la que el pago existe pero el resto del sistema nunca se entera.",
+        "solucion": "Patrón transactional outbox: el evento se escribe en la misma transacción del pago y un relay lo publica después. Si RabbitMQ está caído, el evento queda pendiente y se reintenta; la transacción ya está confirmada. La verificación del pago está detrás de un puerto con dos adaptadores, y ante cualquier duda el pago queda en EN_VERIFICACION, nunca aprobado.",
+        "periodo": "2026",
+        "rol": "Desarrollo backend y móvil",
+        "flujo": [
+          {
+            "texto": "Cliente crea el pedido",
+            "tech": "PostgreSQL"
+          },
+          {
+            "texto": "Servidor calcula totales"
+          },
+          {
+            "texto": "QR firmado con HMAC"
+          },
+          {
+            "texto": "Cliente declara el pago"
+          },
+          {
+            "texto": "Conciliación verifica"
+          },
+          {
+            "texto": "Pedido pasa a pagado"
+          }
+        ],
+        "flujoNota": "El monto lo calcula siempre el servidor y la confirmación nunca ocurre en el dispositivo: si el cliente pudiera marcar el pago como hecho, el QR no probaría nada.",
+        "decisiones": [
+          {
+            "titulo": "RabbitMQ en lugar de Kafka",
+            "detalle": "Es un workflow transaccional por pasos con miles de mensajes por segundo, no un stream de millones. RabbitMQ ya trae colas de reintento y DLQ sin infraestructura extra. El umbral para migrar está documentado."
+          },
+          {
+            "titulo": "Bloqueo por cuenta y también por IP",
+            "detalle": "Por cuenta evita que un atacante rote IPs; por IP evita que un tercero pueda dejar fuera a un usuario legítimo. El conteo es atómico con bloqueo pesimista."
+          },
+          {
+            "titulo": "Anti-enumeración de usuarios",
+            "detalle": "Un email inexistente ejecuta BCrypt contra un hash ficticio y devuelve el mismo estado, cuerpo y tiempo que una contraseña incorrecta."
+          },
+          {
+            "titulo": "Nada se marca como pagado sin evidencia",
+            "detalle": "Si el proveedor falla o no responde, el pago queda en verificación. La regla de validación es una sola y es idempotente por código de operación."
+          }
+        ]
+      },
+      "panel": {
+        "titulo": "Panel de conciliación",
+        "subtitulo": "Pagos por estado y volumen diario",
+        "kpis": [
+          {
+            "etiqueta": "Pedidos pagados",
+            "valor": "128",
+            "nota": "+12 vs. ayer"
+          },
+          {
+            "etiqueta": "En verificación",
+            "valor": "7",
+            "nota": "Requieren revisión"
+          },
+          {
+            "etiqueta": "Monto conciliado",
+            "valor": "S/ 33,1 k",
+            "nota": "Últimos 30 días"
+          }
+        ],
+        "series": [
+          {
+            "label": "Sem 1",
+            "value": 22
+          },
+          {
+            "label": "Sem 2",
+            "value": 31
+          },
+          {
+            "label": "Sem 3",
+            "value": 27
+          },
+          {
+            "label": "Sem 4",
+            "value": 48
+          },
+          {
+            "label": "Sem 5",
+            "value": 41
+          }
+        ],
+        "seriesTitulo": "Pagos conciliados por semana",
+        "seriesUnidad": "pagos"
+      }
     }
   ],
   "experiencia": [

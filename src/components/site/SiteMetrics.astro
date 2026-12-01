@@ -1,0 +1,116 @@
+---
+/**
+ * Visitas al repositorio del portafolio, medidas por GitHub.
+ *
+ * No usa Supabase ni una base propia: consulta la API pública de GitHub en el
+ * build (con GITHUB_TOKEN si está disponible) y guarda el resultado en
+ * `data/visits.json`, que se actualiza con el cron diario del workflow.
+ * Si GitHub falla, se muestra el último valor guardado.
+ */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import BarChart from '../BarChart.astro';
+import type { CV } from '../../lib/cv';
+import type { UI } from '../../i18n/ui';
+
+interface Props { cv: CV; t: UI }
+const { cv, t } = Astro.props;
+
+const OWNER = cv.contacto.github.usuario;
+const REPO = 'Yax-CalleCas.github.io';
+
+function loadVisits(): { total: number|null; days: { date: string; count: number }[]; updated: string | null } {
+  try {
+    const raw = JSON.parse(readFileSync(resolve('data/visits.json'), 'utf-8'));
+    return {
+      total: Number.isFinite(raw.total) ? raw.total : null,
+      days: Array.isArray(raw.days) ? raw.days : [],
+      updated: typeof raw.updated === 'string' ? raw.updated : null,
+    };
+  } catch {
+    return { total: null, days: [], updated: null };
+  }
+}
+
+let stats = loadVisits();
+let last14: { label: string; value: number }[] = [];
+const lang = cv.lang;
+const locale = lang === 'es' ? 'es-PE' : 'en-US';
+
+// Intento en tiempo de build: suma los clones de los últimos 14 días.
+// GitHub solo devuelve este dato al dueño del repositorio (token).
+const token = process.env.GITHUB_TOKEN;
+if (token) {
+  try {
+    const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'User-Agent': 'portfolio-build' };
+    const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/traffic/clones`, { headers, signal: AbortSignal.timeout(15000) });
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data.clones)) {
+        last14 = data.clones
+          .slice()
+          .sort((a: any, b: any) => String(a.timestamp).localeCompare(String(b.timestamp)))
+          .map((d: any) => ({
+            label: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(d.timestamp)),
+            value: Number(d.count) || 0,
+          }));
+        stats = { ...stats, days: data.clones, updated: new Date().toISOString() };
+      }
+    }
+  } catch { /* se usa el último dato guardado */ }
+}
+
+const series = last14.length
+  ? last14
+  : stats.days.slice(-14).map((d) => ({
+      label: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(d.date)),
+      value: d.count,
+    }));
+
+const since = stats.updated
+  ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(stats.updated))
+  : null;
+const total = stats.total ?? series.reduce((a, b) => a + b.value, 0);
+const shown = series.length > 0;
+---
+<section class="site-metrics" id="metricas" aria-labelledby="metrics-title">
+  <div class="wrap">
+    <div class="pjpanel">
+      <div class="pjpanel-head">
+        <h2 id="metrics-title">{t.metricsPanel.title}</h2>
+        {since && <p class="pjpanel-sub">{t.metricsPanel.since.replace('{date}', since)}</p>}
+      </div>
+
+      {shown ? (
+        <>
+          <dl class="pjpanel-kpis">
+            <div>
+              <dt>{t.metricsPanel.total}</dt>
+              <dd>{total.toLocaleString(locale)}</dd>
+            </div>
+            <div>
+              <dt>{t.metricsPanel.last14}</dt>
+              <dd>{series.reduce((a, b) => a + b.value, 0).toLocaleString(locale)}</dd>
+            </div>
+            <div>
+              <dt>{t.metricsPanel.source}</dt>
+              <dd>{t.metricsPanel.sourceValue}</dd>
+            </div>
+          </dl>
+          <BarChart
+            items={series}
+            title={t.metricsPanel.chartTitle}
+            unit={t.metricsPanel.unit}
+            tableToggle={t.chartTableToggle}
+            tableDay={t.chartTableLabel}
+            tableValue={t.chartTableValue}
+            id="panel-visitas"
+          />
+          <p class="pjpanel-note">{t.metricsPanel.note}</p>
+        </>
+      ) : (
+        <p class="pjpanel-sub pjpanel-empty">{t.metricsPanel.empty}</p>
+      )}
+    </div>
+  </div>
+</section>

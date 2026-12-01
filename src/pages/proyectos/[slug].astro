@@ -1,0 +1,9 @@
+---
+import ProjectCase from '../../components/pages/ProjectCase.astro';
+import { getCV } from '../../lib/cv';
+export function getStaticPaths() {
+  return getCV('es').proyectos.map((p) => ({ params: { slug: p.id } }));
+}
+const { slug } = Astro.params;
+---
+<ProjectCase lang="es" id={slug!} />
