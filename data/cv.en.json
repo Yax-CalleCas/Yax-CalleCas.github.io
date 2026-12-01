@@ -66,12 +66,13 @@
       "estado": "personal",
       "tipo": "Full-stack",
       "titulo": "Hotel PMS — Multi-site hotel management",
-      "descripcion": "Complete hotel management system for 3 locations: bookings, check-in/out, folio, payments, room service and reports. Spring Boot backend, Angular web panel and native iOS app.",
+      "descripcion": "Hotel management system for 3 locations that replaced manual logs in notebooks and Excel sheets. It unifies bookings, check-in/out, folio, payments and reports in one place, with a web panel and a mobile app.",
       "logros": [
-        "Overbooking prevented in PostgreSQL with an EXCLUDE constraint rather than code checks: two receptionists cannot sell the same room even in simultaneous requests.",
-        "Idempotent payments and HMAC-signed QR codes; immutable audit trail enforced by triggers that block UPDATE and DELETE.",
-        "10 test classes against a real PostgreSQL 18 with Testcontainers, including payment concurrency and security.",
-        "Deployed on Render with a Neon database and a connection pool tuned to the free tier."
+        "Replaced the manual cash reconciliation: each location closed the day by adding receipts one by one, and management waited days for a consolidated view. The folio balance is now computed by the database in real time.",
+        "Consolidated reports from all 3 locations, previously assembled by hand in Excel, into a single dashboard with occupancy, ADR and RevPAR per site.",
+        "Overbooking prevented with a PostgreSQL EXCLUDE constraint: two receptionists cannot sell the same room even in simultaneous requests.",
+        "Idempotent payments and HMAC-signed QR; immutable audit through triggers that block UPDATE and DELETE.",
+        "In progress: AI-assisted reports that answer operational questions in natural language, instead of waiting for manual consolidation."
       ],
       "nota": "Source available",
       "tecnologias": [
@@ -86,8 +87,8 @@
       ],
       "repo": "https://github.com/Yax-CalleCas/ApiHotelYax",
       "caso": {
-        "problema": "Two receptionists could sell the same room at the same time. An if (available) check in Java does not protect against concurrency: between validation and the INSERT there is a window in which another request can book the same room. With 3 locations and simultaneous check-ins, the bug was a matter of time.",
-        "solucion": "The rule lives in PostgreSQL, not in the service: an EXCLUDE USING gist constraint over the date range per room. It is atomic, evaluated by the engine, and cannot be bypassed by faulty code. The range is half-open [), so checking out on the 15th and checking in on the 15th do not collide.",
+        "problema": "Each location tracked bookings and cash in notebooks and Excel sheets, with a separate website per site. Closing the day took hours, and any mistake meant checking receipts one by one. Reports from the three locations were assembled by hand, so management decided on data that was days old. And with no real availability control, two receptionists could sell the same room.",
+        "solucion": "A single system for the 3 locations: bookings, check-in/out, folio and payments on one PostgreSQL database, with an Angular web panel and an iOS app. The folio balance is maintained by a trigger —not an Excel sum— and overbooking is blocked by an EXCLUDE constraint in the engine, atomic even under simultaneous requests. Reports come from the same database in real time.",
         "periodo": "2026",
         "rol": "Full-stack development",
         "flujo": [
@@ -112,23 +113,23 @@
             "texto": "Check-out and housekeeping"
           }
         ],
-        "flujoNota": "Each step moves the room state machine. Check-out leaves the room in CLEANING, never directly AVAILABLE: only housekeeping releases it.",
+        "flujoNota": "Before, much of this lived on paper and in separate spreadsheets per location. Today each step moves the room state machine and leaves an auditable trail.",
         "decisiones": [
           {
-            "titulo": "Booking and stay are separate entities",
-            "detalle": "A booking is a commercial commitment; a stay is actual occupancy. Separating them allows selling into the future and catching overbooking before the guest arrives."
+            "titulo": "The database does the reconciliation, not a person",
+            "detalle": "Charges add, payments subtract, and a trigger keeps the folio balance. End-of-day closing stops being a manual task: the number is computed and audited at all times."
           },
           {
-            "titulo": "Money is a running account, not a total",
-            "detalle": "Charges add, payments subtract, and a trigger keeps the folio balance. Storing a total on the booking would make it impossible to add a minibar at 2 a.m."
+            "titulo": "Booking and stay are separate entities",
+            "detalle": "A booking is the commercial commitment; a stay is actual occupancy. Separating them allows selling into the future and catching overbooking before the guest arrives."
           },
           {
             "titulo": "Immutable audit through triggers",
-            "detalle": "Payment, login-attempt and state-change tables reject UPDATE and DELETE. An attempt returns 409 AUDITORIA_INMUTABLE."
+            "detalle": "Payment, login-attempt and state-change tables reject UPDATE and DELETE. An attempt to alter a movement returns 409 AUDITORIA_INMUTABLE."
           },
           {
             "titulo": "Roles are data, not an enum",
-            "detalle": "role, permission and role_permission let an admin create a new role from the panel with no recompile or redeploy."
+            "detalle": "role, permission and role_permission let an admin create a new role from the panel with no recompile or redeploy: each location can have its own receptionist without touching code."
           }
         ]
       },
@@ -189,14 +190,15 @@
     {
       "id": "agrocorp",
       "estado": "academico",
-      "tipo": "Backend & messaging",
+      "tipo": "Agronomic platform",
       "titulo": "AgroCorp — QR orders and payments",
-      "descripcion": "Platform for selling agricultural supplies with a technical catalog, orders, reconciled payments and reliable messaging. Spring Boot backend with RabbitMQ, Angular frontend and iOS app.",
+      "descripcion": "Agronomic platform for mango growers in Piura: it guides cultivation stage by stage, shows the supplies that match each phase or pest, and lets growers buy them on the same site, with an AI assistant for technical questions.",
       "logros": [
-        "Transactional outbox + RabbitMQ with DLQ and idempotency: no payment is lost if the broker goes down.",
-        "Login with progressive lockout, anti-enumeration and per-IP rate limiting, with atomic counting through pessimistic locking.",
-        "Bank webhook with HMAC signature and a single idempotent payment validation rule keyed by operation code.",
-        "56 unit and integration tests with Testcontainers against PostgreSQL 18 and RabbitMQ 4."
+        "Guides cultivation by phenological stage for the Kent, Edward and Haden varieties, linking each phase to the supplies that should be applied.",
+        "Technical catalog that maps pests and diseases to treatment: the grower describes the symptoms and the system shows which product to use.",
+        "AI assistant over the agronomic knowledge base: it answers by pest, variety, stage or symptoms instead of forcing the grower to search a PDF.",
+        "Supply sales built into the same site, with QR payments and reconciliation, so the grower never leaves the system between the question and the purchase.",
+        "Login with progressive lockout and an HMAC-signed bank webhook; 56 tests with Testcontainers against PostgreSQL 18 and RabbitMQ 4."
       ],
       "nota": "Academic project · Cibertec",
       "tecnologias": [
@@ -210,48 +212,51 @@
       ],
       "repo": "https://github.com/Yax-CalleCas/AgroCorp-mango-piura",
       "caso": {
-        "problema": "A payment must never be lost or marked as paid without evidence. With two systems that do not share a transaction —the database and RabbitMQ— publishing an event after the commit leaves a window where the payment exists but the rest of the system never finds out.",
-        "solucion": "Transactional outbox pattern: the event is written in the same transaction as the payment, and a relay publishes it afterwards. If RabbitMQ is down, the event stays pending and is retried; the transaction is already committed. Payment verification sits behind a port with two adapters, and on any doubt the payment stays in VERIFYING, never approved.",
+        "problema": "Mango growers in Piura decide what to apply based on the crop stage and the symptoms they see in the field, usually from memory or by asking around. Technical information is scattered across PDFs and data sheets, and buying the supply means going to another channel. A mistake in the stage or the product only shows up at harvest.",
+        "solucion": "A single site that follows the whole cycle: it guides cultivation by phenological stage, links each stage and each pest to the matching supplies, lets growers buy them right there with QR payment, and adds an AI assistant trained on the system agronomic knowledge base to answer the question on the spot.",
         "periodo": "2026",
         "rol": "Backend and mobile development",
         "flujo": [
           {
-            "texto": "Customer places order",
+            "texto": "Grower selects the stage",
             "tech": "PostgreSQL"
           },
           {
-            "texto": "Server computes totals"
+            "texto": "Asks about pest or symptoms"
           },
           {
-            "texto": "HMAC-signed QR"
+            "texto": "Assistant answers",
+            "tech": "AI"
           },
           {
-            "texto": "Customer declares payment"
+            "texto": "Sees suggested supplies"
           },
           {
-            "texto": "Reconciliation verifies"
+            "texto": "Pays with QR",
+            "tech": "HMAC"
           },
           {
-            "texto": "Order becomes paid"
+            "texto": "Reconciliation confirms",
+            "tech": "RabbitMQ"
           }
         ],
-        "flujoNota": "The server always computes the amount and confirmation never happens on the device: if the customer could mark the payment as done, the QR would prove nothing.",
+        "flujoNota": "The assistant does not make things up: it answers from the agronomic knowledge base loaded in the system and cites the matching pest or stage. The order amount is always computed by the server.",
         "decisiones": [
           {
-            "titulo": "RabbitMQ instead of Kafka",
-            "detalle": "It is a step-by-step transactional workflow with thousands of messages per second, not a stream of millions. RabbitMQ already provides retry queues and a DLQ with no extra infrastructure. The threshold to migrate is documented."
+            "titulo": "The AI answers over domain data, not in general",
+            "detalle": "The assistant first searches the pest and disease table, scores the match by name and symptoms, and only then queries the model. That anchors the answer to the project real catalog."
           },
           {
-            "titulo": "Lockout by account and also by IP",
-            "detalle": "Per account stops an attacker from rotating IPs; per IP stops a third party from locking out a legitimate user. Counting is atomic through pessimistic locking."
+            "titulo": "The crop stage organizes the catalog",
+            "detalle": "Phenological phases and supply categories (nitrogen, potassium, foliar, fungicide, insecticide) are domain data, not free text. That makes it possible to filter what applies at each point of the cycle."
           },
           {
-            "titulo": "User enumeration prevention",
-            "detalle": "A nonexistent email runs BCrypt against a dummy hash and returns the same status, body and timing as a wrong password."
+            "titulo": "Transactional outbox instead of publishing after commit",
+            "detalle": "The payment event is written in the same transaction and a relay publishes it to RabbitMQ. If the broker is down, the event stays pending and is retried: no payment is lost."
           },
           {
             "titulo": "Nothing is marked paid without evidence",
-            "detalle": "If the provider fails or does not respond, the payment stays in verification. There is a single validation rule and it is idempotent per operation code."
+            "detalle": "Verification sits behind a port with two adapters (manual reconciliation or a signed bank webhook). On any doubt the payment stays in VERIFYING, never approved."
           }
         ]
       },
@@ -614,7 +619,7 @@
   "cvDoc": {
     "titular": "Full-Stack Developer | Java · Spring Boot · PostgreSQL · Angular · Android · iOS",
     "portafolio": "https://yax-callecas.github.io",
-    "perfil": "Full-stack developer with a Systems Engineering background (Cibertec). I build complete applications: Java 25 and Spring Boot backends, Angular frontends, and native mobile apps for Android (Kotlin) and iOS (SwiftUI). I have built a multi-site hotel system with overbooking prevented in PostgreSQL, idempotent payments and an immutable audit trail, plus an order platform with RabbitMQ and a transactional outbox, both tested against real databases. Seeking a software development internship.",
+    "perfil": "Full-stack developer with a Systems Engineering background (Cibertec). I build complete applications: Java 25 and Spring Boot backends, Angular frontends, and native mobile apps for Android (Kotlin) and iOS (SwiftUI). I replaced the manual logs and Excel cash reconciliation of a 3-location hotel chain with a system whose folio balance is computed in the database, and built an agronomic platform for mango growers in Piura with a stage-based catalog and an AI assistant. Both tested against real databases. Seeking a software development internship.",
     "experiencia": [
       {
         "cargo": "Research and Development Specialist",
@@ -664,23 +669,23 @@
     "proyectos": [
       {
         "titulo": "Hotel PMS — Multi-site hotel management",
-        "estado": "private repository",
+        "estado": "public repository",
         "logros": [
-          "Spring Boot and PostgreSQL backend for 3 locations: bookings, check-in/out, folio, payments and room service.",
+          "Replaced manual notebooks and Excel cash reconciliation for a 3-location chain: the folio balance is computed by the database in real time.",
+          "Consolidated reports previously assembled by hand per location into one dashboard: occupancy, ADR and RevPAR.",
           "Overbooking prevented with a PostgreSQL EXCLUDE constraint; idempotent payments, HMAC-signed QR and trigger-based immutable audit.",
-          "35-table model with Flyway, data-driven RBAC and folio balance computed by trigger.",
           "10 test classes against a real PostgreSQL 18 with Testcontainers, including payment concurrency and security.",
-          "Deployed on Render with Neon; Angular panel and iOS app (SwiftUI) consuming the same API."
+          "In progress: AI-assisted reports that answer operational questions in natural language."
         ]
       },
       {
-        "titulo": "AgroCorp — QR orders and payments",
+        "titulo": "AgroCorp — Agronomic mango platform",
         "logros": [
-          "Spring Boot backend with RabbitMQ: transactional outbox, DLQ, backoff retries and consumer idempotency.",
-          "Login with progressive lockout by account and IP, anti-enumeration and atomic counting with pessimistic locking.",
-          "Bank webhook with HMAC signature and a single idempotent payment validation rule keyed by operation code.",
-          "56 unit and integration tests with Testcontainers against PostgreSQL 18 and RabbitMQ 4.",
-          "Actuator metrics and health checks; X-Correlation-Id traceability in logs and responses."
+          "Guides cultivation by phenological stage (Kent, Edward and Haden varieties) and links each phase to the supplies to apply.",
+          "Technical catalog mapping pests and diseases to treatment; the grower describes symptoms and sees which product to use.",
+          "AI assistant over the agronomic knowledge base: answers by pest, variety, stage or symptoms.",
+          "Supply sales on the same site with QR payment and reconciliation; transactional outbox with RabbitMQ and DLQ.",
+          "56 unit and integration tests with Testcontainers against PostgreSQL 18 and RabbitMQ 4."
         ]
       }
     ],

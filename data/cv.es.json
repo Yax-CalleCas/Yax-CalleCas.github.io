@@ -66,12 +66,13 @@
       "estado": "personal",
       "tipo": "Full-stack",
       "titulo": "Hotel PMS — Gestión hotelera multi-sede",
-      "descripcion": "Sistema completo de administración hotelera para 3 sedes: reservas, check-in/out, folio, pagos, servicio a la habitación y reportes. Backend Spring Boot, panel web en Angular y app nativa iOS.",
+      "descripcion": "Sistema de gestión hotelera para 3 sedes que reemplazó el registro manual en cuadernos y hojas de Excel. Unifica reservas, check-in/out, folio, pagos y reportes en un solo lugar, con panel web y app móvil.",
       "logros": [
-        "Anti-sobreventa garantizada en PostgreSQL con una restricción EXCLUDE, no con validaciones en código: dos recepcionistas no pueden vender la misma habitación ni en peticiones simultáneas.",
-        "Pagos idempotentes y QR firmado con HMAC; auditoría inmutable mediante triggers que bloquean UPDATE y DELETE.",
-        "10 clases de prueba contra PostgreSQL 18 real con Testcontainers, incluidas concurrencia de pagos y seguridad.",
-        "Desplegado en Render con base Neon, pool de conexiones ajustado al plan gratuito."
+        "Reemplazó el cuadre de caja manual: cada sede cerraba el día sumando comprobantes uno por uno, y la gerencia esperaba días para consolidar. Ahora el saldo del folio lo calcula la base de datos en tiempo real.",
+        "Consolidó los reportes de las 3 sedes, que antes se armaban a mano en Excel, en un tablero único con ocupación, ADR y RevPAR por sede.",
+        "Anti-sobreventa con restricción EXCLUDE en PostgreSQL: dos recepcionistas no pueden vender la misma habitación ni en peticiones simultáneas.",
+        "Pagos idempotentes y QR firmado con HMAC; auditoría inmutable por triggers que bloquean UPDATE y DELETE.",
+        "En desarrollo: reportes asistidos por IA que responden en lenguaje natural sobre la operación, para no esperar la consolidación manual."
       ],
       "nota": "Código disponible",
       "tecnologias": [
@@ -86,8 +87,8 @@
       ],
       "repo": "https://github.com/Yax-CalleCas/ApiHotelYax",
       "caso": {
-        "problema": "Dos recepcionistas podían vender la misma habitación al mismo tiempo. Un if (disponible) en Java no protege contra concurrencia: entre la validación y el INSERT hay una ventana en la que otra petición puede reservar la misma habitación. Con 3 sedes y check-ins simultáneos, el error era cuestión de tiempo.",
-        "solucion": "La regla vive en PostgreSQL, no en el servicio: una restricción EXCLUDE USING gist sobre el rango de fechas por habitación. Es atómica, la evalúa el motor y no se puede saltar con código con errores. El rango es semiabierto [), así que quien sale el 15 y quien entra el 15 no colisionan.",
+        "problema": "Cada sede llevaba sus reservas y su caja en cuadernos y hojas de Excel, con un sitio web distinto por local. Cuadrar el día tomaba horas y cualquier error obligaba a revisar comprobante por comprobante. Los reportes de las tres sedes se armaban a mano, uno por uno, así que la gerencia decidía con datos de días atrás. Y como no había control real de disponibilidad, dos recepcionistas podían vender la misma habitación.",
+        "solucion": "Un solo sistema para las 3 sedes: reservas, check-in/out, folio y pagos sobre la misma base PostgreSQL, con panel web en Angular y app en iOS. El saldo del folio lo mantiene un trigger —no una suma en Excel— y la anti-sobreventa es una restricción EXCLUDE del motor, atómica incluso con peticiones simultáneas. Los reportes salen de la misma base en tiempo real.",
         "periodo": "2026",
         "rol": "Desarrollo full-stack",
         "flujo": [
@@ -112,23 +113,23 @@
             "texto": "Check-out y limpieza"
           }
         ],
-        "flujoNota": "Cada paso mueve la máquina de estados de la habitación. El check-out la deja en LIMPIEZA, nunca directamente en DISPONIBLE: solo housekeeping la libera.",
+        "flujoNota": "Antes, buena parte de estos pasos vivía en papel y en hojas de cálculo separadas por sede. Hoy cada paso mueve la máquina de estados de la habitación y deja rastro auditable.",
         "decisiones": [
           {
-            "titulo": "Reserva y estadía son entidades distintas",
-            "detalle": "La reserva es un compromiso comercial; la estadía, la ocupación real. Separarlas permite vender a futuro y detectar sobreventa antes de que llegue el huésped."
+            "titulo": "El cuadre lo hace la base, no una persona",
+            "detalle": "Cargos suman, pagos restan y un trigger mantiene el saldo del folio. El cierre de caja deja de ser una tarea manual de fin de día: el número está calculado y auditado en todo momento."
           },
           {
-            "titulo": "El dinero es una cuenta corriente, no un total",
-            "detalle": "Cargos suman, pagos restan y un trigger mantiene el saldo del folio. Guardar un total en la reserva impediría registrar un minibar a las 2 a. m."
+            "titulo": "Reserva y estadía son entidades distintas",
+            "detalle": "La reserva es el compromiso comercial; la estadía, la ocupación real. Separarlas permite vender a futuro y detectar sobreventa antes de que llegue el huésped."
           },
           {
             "titulo": "Auditoría inmutable por triggers",
-            "detalle": "Las tablas de pagos, intentos de login y cambios de estado rechazan UPDATE y DELETE. Un intento devuelve 409 AUDITORIA_INMUTABLE."
+            "detalle": "Las tablas de pagos, intentos de login y cambios de estado rechazan UPDATE y DELETE. Si alguien intenta alterar un movimiento, la base responde 409 AUDITORIA_INMUTABLE."
           },
           {
             "titulo": "Los roles son datos, no un enum",
-            "detalle": "rol, permiso y rol_permiso permiten crear un rol nuevo desde el panel sin recompilar ni desplegar."
+            "detalle": "rol, permiso y rol_permiso permiten crear un rol nuevo desde el panel sin recompilar ni desplegar: cada sede puede tener su propio recepcionista sin tocar código."
           }
         ]
       },
@@ -189,14 +190,15 @@
     {
       "id": "agrocorp",
       "estado": "academico",
-      "tipo": "Backend y mensajería",
+      "tipo": "Plataforma agronómica",
       "titulo": "AgroCorp — Pedidos y pagos con QR",
-      "descripcion": "Plataforma de venta de insumos agrícolas con catálogo técnico, pedidos, pagos conciliados y mensajería confiable. Backend Spring Boot con RabbitMQ, frontend Angular y app iOS.",
+      "descripcion": "Plataforma agronómica para productores de mango en Piura: guía el cultivo etapa por etapa, muestra los insumos que corresponden a cada fase o plaga y permite comprarlos en la misma web, con un asistente de IA para consultas técnicas.",
       "logros": [
-        "Transactional outbox + RabbitMQ con DLQ e idempotencia: ningún pago se pierde si el broker cae.",
-        "Login con bloqueo progresivo, anti-enumeración y rate limit por IP, con conteo atómico mediante bloqueo pesimista.",
-        "Webhook bancario con firma HMAC y una única regla de validación de pagos, idempotente por código de operación.",
-        "56 pruebas entre unitarias y de integración con Testcontainers contra PostgreSQL 18 y RabbitMQ 4."
+        "Guía el cultivo por etapa fenológica con las variedades Kent, Edward y Haden, y enlaza cada fase con los insumos que corresponde aplicar.",
+        "Catálogo técnico que cruza plaga o enfermedad con tratamiento: el productor describe los síntomas y el sistema le muestra qué insumo usar.",
+        "Asistente con IA sobre la base de conocimiento agronómica: responde por plaga, variedad, etapa o síntomas, en lugar de obligar al productor a buscar en un PDF.",
+        "Venta de insumos integrada en la misma web, con pagos por QR y conciliación; el productor no cambia de sistema entre la consulta y la compra.",
+        "Login con bloqueo progresivo y webhook bancario firmado con HMAC; 56 pruebas con Testcontainers contra PostgreSQL 18 y RabbitMQ 4."
       ],
       "nota": "Proyecto académico · Cibertec",
       "tecnologias": [
@@ -210,48 +212,51 @@
       ],
       "repo": "https://github.com/Yax-CalleCas/AgroCorp-mango-piura",
       "caso": {
-        "problema": "El pago de un pedido no puede perderse ni marcarse como pagado sin evidencia. Con dos sistemas que no comparten transacción —la base y RabbitMQ— cualquier publicación de evento después del commit deja una ventana en la que el pago existe pero el resto del sistema nunca se entera.",
-        "solucion": "Patrón transactional outbox: el evento se escribe en la misma transacción del pago y un relay lo publica después. Si RabbitMQ está caído, el evento queda pendiente y se reintenta; la transacción ya está confirmada. La verificación del pago está detrás de un puerto con dos adaptadores, y ante cualquier duda el pago queda en EN_VERIFICACION, nunca aprobado.",
+        "problema": "El productor de mango en Piura decide qué aplicar según la etapa del cultivo y los síntomas que ve en campo, casi siempre de memoria o preguntando. La información técnica está repartida en PDFs y fichas, y conseguir el insumo implica ir a otro canal. Si se equivoca de etapa o de producto, la pérdida se ve recién en la cosecha.",
+        "solucion": "Una sola web que acompaña el ciclo completo: guía el cultivo por etapa fenológica, asocia cada etapa y cada plaga con los insumos que corresponden, permite comprarlos ahí mismo con pago por QR y suma un asistente con IA entrenado sobre la base de conocimiento agronómica del sistema, para resolver la consulta en el momento.",
         "periodo": "2026",
         "rol": "Desarrollo backend y móvil",
         "flujo": [
           {
-            "texto": "Cliente crea el pedido",
+            "texto": "Productor ubica su etapa",
             "tech": "PostgreSQL"
           },
           {
-            "texto": "Servidor calcula totales"
+            "texto": "Consulta plaga o síntomas"
           },
           {
-            "texto": "QR firmado con HMAC"
+            "texto": "Asistente responde",
+            "tech": "IA"
           },
           {
-            "texto": "Cliente declara el pago"
+            "texto": "Ve los insumos sugeridos"
           },
           {
-            "texto": "Conciliación verifica"
+            "texto": "Paga con QR",
+            "tech": "HMAC"
           },
           {
-            "texto": "Pedido pasa a pagado"
+            "texto": "Conciliación confirma",
+            "tech": "RabbitMQ"
           }
         ],
-        "flujoNota": "El monto lo calcula siempre el servidor y la confirmación nunca ocurre en el dispositivo: si el cliente pudiera marcar el pago como hecho, el QR no probaría nada.",
+        "flujoNota": "El asistente no inventa: responde con la base de conocimiento agronómica cargada en el sistema y cita la plaga o etapa que coincide. El monto del pedido siempre lo calcula el servidor.",
         "decisiones": [
           {
-            "titulo": "RabbitMQ en lugar de Kafka",
-            "detalle": "Es un workflow transaccional por pasos con miles de mensajes por segundo, no un stream de millones. RabbitMQ ya trae colas de reintento y DLQ sin infraestructura extra. El umbral para migrar está documentado."
+            "titulo": "La IA responde sobre datos del dominio, no en general",
+            "detalle": "El asistente busca primero en la tabla de plagas y enfermedades del sistema, puntúa la coincidencia por nombre y síntomas, y recién después consulta al modelo. Así la respuesta está anclada al catálogo real del proyecto."
           },
           {
-            "titulo": "Bloqueo por cuenta y también por IP",
-            "detalle": "Por cuenta evita que un atacante rote IPs; por IP evita que un tercero pueda dejar fuera a un usuario legítimo. El conteo es atómico con bloqueo pesimista."
+            "titulo": "La etapa del cultivo ordena el catálogo",
+            "detalle": "Las fases fenológicas y las categorías de insumo (nitrogenado, potásico, foliar, fungicida, insecticida) son datos del dominio, no texto libre. Eso permite filtrar qué corresponde en cada momento del cultivo."
           },
           {
-            "titulo": "Anti-enumeración de usuarios",
-            "detalle": "Un email inexistente ejecuta BCrypt contra un hash ficticio y devuelve el mismo estado, cuerpo y tiempo que una contraseña incorrecta."
+            "titulo": "Transactional outbox en lugar de publicar después del commit",
+            "detalle": "El evento del pago se escribe en la misma transacción y un relay lo publica en RabbitMQ. Si el broker cae, el evento queda pendiente y se reintenta: ningún pago se pierde."
           },
           {
             "titulo": "Nada se marca como pagado sin evidencia",
-            "detalle": "Si el proveedor falla o no responde, el pago queda en verificación. La regla de validación es una sola y es idempotente por código de operación."
+            "detalle": "La verificación está detrás de un puerto con dos adaptadores (conciliación manual o webhook bancario firmado). Ante cualquier duda el pago queda EN_VERIFICACION, nunca aprobado."
           }
         ]
       },
@@ -614,7 +619,7 @@
   "cvDoc": {
     "titular": "Desarrollador Full-Stack | Java · Spring Boot · PostgreSQL · Angular · Android · iOS",
     "portafolio": "https://yax-callecas.github.io",
-    "perfil": "Desarrollador full-stack con formación en Ingeniería de Sistemas (Cibertec). Construyo aplicaciones completas: backend con Java 25 y Spring Boot, frontend con Angular, y apps móviles nativas para Android (Kotlin) e iOS (SwiftUI). He desarrollado un sistema hotelero multi-sede con anti-sobreventa en PostgreSQL, pagos idempotentes y auditoría inmutable, y una plataforma de pedidos con RabbitMQ y transactional outbox, ambas con pruebas de integración contra bases de datos reales. Busco prácticas preprofesionales en desarrollo de software.",
+    "perfil": "Desarrollador full-stack con formación en Ingeniería de Sistemas (Cibertec). Construyo aplicaciones completas: backend con Java 25 y Spring Boot, frontend con Angular, y apps móviles nativas para Android (Kotlin) e iOS (SwiftUI). Reemplacé el registro manual y el cuadre de caja en Excel de una cadena hotelera de 3 sedes por un sistema con folio calculado en base de datos, y desarrollé una plataforma agronómica para productores de mango en Piura con catálogo por etapa fenológica y asistente de IA. Ambas con pruebas de integración contra bases de datos reales. Busco prácticas preprofesionales en desarrollo de software.",
     "experiencia": [
       {
         "cargo": "Especialista en Investigación y Desarrollo",
@@ -664,23 +669,23 @@
     "proyectos": [
       {
         "titulo": "Hotel PMS — Gestión hotelera multi-sede",
-        "estado": "repositorio privado",
+        "estado": "repositorio público",
         "logros": [
-          "Backend Spring Boot y PostgreSQL para 3 sedes: reservas, check-in/out, folio, pagos y servicio a la habitación.",
-          "Anti-sobreventa con restricción EXCLUDE en PostgreSQL; pagos idempotentes y QR firmado con HMAC; auditoría inmutable por triggers.",
-          "Modelo de 35 tablas con Flyway, RBAC gestionable como datos y saldo de folio calculado por trigger.",
+          "Reemplazó el registro manual en cuadernos y el cuadre de caja en Excel de una cadena de 3 sedes: el saldo del folio lo calcula la base de datos en tiempo real.",
+          "Consolidó en un tablero los reportes que antes se armaban a mano sede por sede: ocupación, ADR y RevPAR.",
+          "Anti-sobreventa con restricción EXCLUDE en PostgreSQL; pagos idempotentes, QR firmado con HMAC y auditoría inmutable por triggers.",
           "10 clases de prueba contra PostgreSQL 18 real con Testcontainers, incluidas concurrencia de pagos y seguridad.",
-          "Desplegado en Render con base Neon; panel Angular y app iOS (SwiftUI) consumiendo la misma API."
+          "En desarrollo: reportes asistidos por IA que responden en lenguaje natural sobre la operación."
         ]
       },
       {
-        "titulo": "AgroCorp — Pedidos y pagos con QR",
+        "titulo": "AgroCorp — Plataforma agronómica del mango",
         "logros": [
-          "Backend Spring Boot con RabbitMQ: transactional outbox, DLQ, reintentos con backoff e idempotencia de consumidores.",
-          "Login con bloqueo progresivo por cuenta e IP, anti-enumeración y conteo atómico con bloqueo pesimista.",
-          "Webhook bancario con firma HMAC y una única regla de validación de pagos, idempotente por código de operación.",
-          "56 pruebas unitarias y de integración con Testcontainers contra PostgreSQL 18 y RabbitMQ 4.",
-          "Métricas y health checks con Actuator; trazabilidad por X-Correlation-Id en logs y respuestas."
+          "Guía el cultivo por etapa fenológica (variedades Kent, Edward y Haden) y enlaza cada fase con los insumos que corresponde aplicar.",
+          "Catálogo técnico que cruza plaga o enfermedad con tratamiento; el productor describe los síntomas y ve qué insumo usar.",
+          "Asistente con IA sobre la base de conocimiento agronómica: responde por plaga, variedad, etapa o síntomas.",
+          "Venta de insumos en la misma web con pago por QR y conciliación; transactional outbox con RabbitMQ y DLQ.",
+          "56 pruebas unitarias y de integración con Testcontainers contra PostgreSQL 18 y RabbitMQ 4."
         ]
       }
     ],
