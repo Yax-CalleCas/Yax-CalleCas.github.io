@@ -30,6 +30,7 @@ const description = p.caso?.problema ?? p.descripcion;
 const estado = p.estado === 'personal' ? t.statusPersonal : t.statusAcademic;
 ---
 <Base cv={cv} title={title} description={description} path={projectPath(lang, p.id)}
+  analyticsPath={projectPath(lang, p.id)}
   alternates={{ es: projectPath('es', p.id), en: projectPath('en', p.id) }}>
   <Header cv={cv} t={t} altHref={projectPath(other, p.id)} base={home} />
   <main id="contenido" class="case" tabindex="-1">

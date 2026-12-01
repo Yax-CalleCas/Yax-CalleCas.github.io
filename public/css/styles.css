@@ -1636,3 +1636,23 @@ html:not(.js) .metrics-body, html:not(.js) .metrics-state { display: none; }
 .case-next strong { font-size: var(--fs-md); font-weight: 750; }
 .case-next .view-arrow { margin-left: auto; color: var(--accent); font-weight: 700; }
 .pjpanel-empty { margin-top: 18px; }
+
+/* Panel de visitas: tres cifras + reparto ES/EN */
+.metrics-kpis-3 .kpi-lang { grid-column: 1 / -1; }
+@media (min-width: 720px) { .metrics-kpis-3 { grid-template-columns: 1fr 1fr 1.7fr; } .metrics-kpis-3 .kpi-lang { grid-column: auto; } }
+.lang-split { display: flex !important; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
+.lang-num { font-size: var(--fs-md); font-weight: 700; display: inline-flex; align-items: center; gap: 7px; }
+.lang-num::before {
+  content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--chart-1);
+}
+.lang-num--en::before { background: var(--chart-2); }
+.lang-bar {
+  display: block; width: 100%; height: 10px; margin-top: 10px;
+  border-radius: 999px; background: var(--chart-2); overflow: hidden;
+}
+.lang-bar-es { display: block; height: 100%; width: var(--w); background: var(--chart-1); border-radius: 999px 0 0 999px; }
+/* El gráfico de visitas necesita más aire para las etiquetas del eje */
+.site-metrics .barchart { padding-bottom: 40px; }
+.site-metrics .barchart-table { margin-top: 4px; }
+/* La tabla va debajo del eje, alineada con la tarjeta */
+.site-metrics .barchart-table { display: block; margin-top: 34px; }

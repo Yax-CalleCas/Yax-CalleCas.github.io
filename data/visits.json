@@ -1,6 +1,8 @@
 {
   "total": 0,
   "updated": null,
+  "firstDay": null,
+  "byLang": null,
   "days": [],
-  "$comment": "Lo actualiza scripts/update-visits.mjs con datos de la API de GitHub (clones del repositorio). El build solo lee este archivo."
+  "$comment": "Lo actualiza scripts/update-visits.mjs con la API de GoatCounter. El build solo lee este archivo."
 }

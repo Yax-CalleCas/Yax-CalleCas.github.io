@@ -80,7 +80,21 @@ La tarjeta de la portada enlaza a esa página; si el proyecto no tiene `caso`, e
 
 ## Panel de visitas
 
-`data/visits.json` guarda el tráfico del repositorio. El workflow ejecuta `scripts/update-visits.mjs` en cada build y con el cron diario; ese script pide a la API de GitHub los clones de los últimos 14 días y sobrescribe el archivo (no se versiona su contenido entre builds, el workflow lo regenera). Si no hay token o la API falla, se muestra el último dato guardado o el estado vacío, nunca cifras inventadas.
+El sitio mide visitas reales con **GoatCounter** (sin cookies, sin datos personales). Hay dos piezas:
+
+1. **Contador en el navegador**: `src/lib/analytics.ts` inyecta el script de GoatCounter solo si existe `PUBLIC_GOATCOUNTER_CODE` y no es desarrollo. No cuenta el CV en PDF.
+2. **Panel**: `scripts/update-visits.mjs` pide a la API de GoatCounter los totales y la serie diaria, y los guarda en `data/visits.json`. El build solo lee ese archivo.
+
+Configuración (una vez):
+
+1. Crea una cuenta en [goatcounter.com](https://www.goatcounter.com) y anota tu código (`https://<codigo>.goatcounter.com`).
+2. En **Settings → API**, genera un token con permiso de lectura.
+3. En GitHub, **Settings → Secrets and variables → Actions**:
+   - **Variable** `GOATCOUNTER_CODE` con tu código.
+   - **Secret** `GOATCOUNTER_TOKEN` con el token.
+4. Haz un push o ejecuta el workflow a mano. El panel se llena en la siguiente ejecución.
+
+Sin esas credenciales el sitio funciona igual y el panel muestra su estado vacío; nunca cifras inventadas.
 
 ## CV de una página
 

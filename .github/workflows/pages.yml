@@ -32,15 +32,17 @@ jobs:
       - run: npm ci
       - name: Instalar Chromium para los PDF
         run: npx playwright install --with-deps chromium
-      - name: Actualizar visitas del repositorio
+      - name: Actualizar visitas del sitio
         run: node scripts/update-visits.mjs
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE }}
+          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
         continue-on-error: true
       - name: Generar web y ambos PDF
         run: npm run build:all
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          PUBLIC_GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE }}
       - name: Probar cifras y trayectoria de Sobre mí
         run: npm run test:about
       - name: Validar HTML generado

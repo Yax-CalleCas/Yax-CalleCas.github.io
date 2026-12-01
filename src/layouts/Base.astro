@@ -1,5 +1,6 @@
 ---
 import IconSprite from '../components/IconSprite.astro';
+import { goatCounterCode } from '../lib/analytics';
 import type { CV } from '../lib/cv';
 
 interface Props {
@@ -8,6 +9,8 @@ interface Props {
   description: string;
   /** Ruta canónica de la página, p. ej. "/" o "/cv/" */
   path: string;
+  /** Ruta que se envía a las métricas (por defecto, "path") */
+  analyticsPath?: string;
   /** JSON-LD opcional */
   jsonLd?: object;
   bodyClass?: string;
@@ -21,13 +24,15 @@ interface Props {
   langRedirect?: boolean;
 }
 
-const { cv, title, description, path, jsonLd, bodyClass, styles = ['/css/styles.css'], sprite = true, alternates, langRedirect = false } = Astro.props;
+const { cv, title, description, path, analyticsPath, jsonLd, bodyClass, styles = ['/css/styles.css'], sprite = true, alternates, langRedirect = false } = Astro.props;
 const site = Astro.site!;
 const canonical = new URL(path, site).href;
 const ogImage = new URL(cv.lang === 'en' ? '/assets/og-image-en.png' : '/assets/og-image.png', site).href;
 const ogLocale = cv.lang === 'es' ? 'es_PE' : 'en_US';
 const ogLocaleAlt = cv.lang === 'es' ? 'en_US' : 'es_PE';
 const alt = (p: string) => new URL(p, site).href;
+const analyticsCode = goatCounterCode();
+const countVisit = analyticsCode && !bodyClass?.includes('cv-page');
 ---
 <!doctype html>
 <html lang={cv.lang} data-theme="dark">
@@ -93,5 +98,12 @@ const alt = (p: string) => new URL(p, site).href;
 <body class={bodyClass}>
   {sprite && <IconSprite />}
   <slot />
+  {countVisit && (
+    <script is:inline define:vars={{ analyticsPath, analyticsCode }}>{`
+      window.goatcounter = window.goatcounter || {};
+      window.goatcounter.path = analyticsPath;
+    `}</script>
+    <script is:inline data-goatcounter={`https://${analyticsCode}.goatcounter.com/count`} async src="https://gc.zgo.at/count.js"></script>
+  )}
 </body>
 </html>

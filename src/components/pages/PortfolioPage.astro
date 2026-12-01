@@ -34,6 +34,7 @@ const jsonLd = {
 };
 ---
 <Base cv={cv} title={cv.meta.title} description={cv.meta.description} path={routes.home[lang]}
+  analyticsPath={lang === 'en' ? '/en/' : '/'}
   alternates={routes.home} langRedirect={lang === 'es'} jsonLd={jsonLd}>
   <Header cv={cv} t={t} altHref={routes.home[other]} />
   <main id="contenido" class="flow wrap" tabindex="-1">

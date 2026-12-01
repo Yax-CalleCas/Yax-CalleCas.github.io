@@ -17,12 +17,12 @@ interface Props {
 const { items, title, unit, tableToggle, tableDay, tableValue, id = 'chart' } = Astro.props;
 const max = Math.max(1, ...items.map((i) => i.value));
 const total = items.reduce((a, b) => a + b.value, 0);
-const showAll = items.length <= 8;
+const showAll = items.length <= 7;
 const lastIndex = items.length - 1;
 const maxIndex = items.findIndex((i) => i.value === max);
 const pct = (v: number) => (v / max) * 100;
-// Etiquetado selectivo: con muchas barras, solo el máximo y el último
-const labelled = (i: number) => showAll || i === lastIndex || (i === maxIndex && items.length <= 12);
+// Etiquetado selectivo: con muchas barras, solo el máximo, el primero y el último
+const labelled = (i: number) => showAll || i === lastIndex || i === 0 || (i === maxIndex && items.length <= 12);
 const aria = items.map((i) => `${i.label}: ${i.value} ${unit}`).join('; ');
 ---
 <figure class="barchart" id={id}>

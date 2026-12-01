@@ -1,11 +1,7 @@
 ---
 /**
- * Visitas al repositorio del portafolio, medidas por GitHub.
- *
- * No usa Supabase ni una base propia: consulta la API pública de GitHub en el
- * build (con GITHUB_TOKEN si está disponible) y guarda el resultado en
- * `data/visits.json`, que se actualiza con el cron diario del workflow.
- * Si GitHub falla, se muestra el último valor guardado.
+ * Visitas reales al sitio, traídas desde GoatCounter por scripts/update-visits.mjs.
+ * Mismo formato que el resto de paneles: tres cifras, barra ES/EN y serie diaria.
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -15,101 +11,111 @@ import type { UI } from '../../i18n/ui';
 
 interface Props { cv: CV; t: UI }
 const { cv, t } = Astro.props;
+const m = t.metricsPanel;
+const locale = cv.lang === 'es' ? 'es-PE' : 'en-US';
 
-const OWNER = cv.contacto.github.usuario;
-const REPO = 'Yax-CalleCas.github.io';
+interface Stats {
+  total: number;
+  updated: string | null;
+  firstDay: string | null;
+  byLang: { es: number; en: number } | null;
+  days: { date: string; count: number }[];
+}
 
-function loadVisits(): { total: number|null; days: { date: string; count: number }[]; updated: string | null } {
+function load(): Stats {
   try {
     const raw = JSON.parse(readFileSync(resolve('data/visits.json'), 'utf-8'));
     return {
-      total: Number.isFinite(raw.total) ? raw.total : null,
-      days: Array.isArray(raw.days) ? raw.days : [],
+      total: Number(raw.total) || 0,
       updated: typeof raw.updated === 'string' ? raw.updated : null,
+      firstDay: typeof raw.firstDay === 'string' ? raw.firstDay : null,
+      byLang: raw.byLang && Number.isFinite(raw.byLang.es) && Number.isFinite(raw.byLang.en) ? raw.byLang : null,
+      days: Array.isArray(raw.days) ? raw.days.filter((d: any) => d && typeof d.date === 'string') : [],
     };
   } catch {
-    return { total: null, days: [], updated: null };
+    return { total: 0, updated: null, firstDay: null, byLang: null, days: [] };
   }
 }
 
-let stats = loadVisits();
-let last14: { label: string; value: number }[] = [];
-const lang = cv.lang;
-const locale = lang === 'es' ? 'es-PE' : 'en-US';
+const stats = load();
+const fmtDate = (iso: string) =>
+  new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(iso));
+const fmtFull = (iso: string) =>
+  new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(iso));
 
-// Intento en tiempo de build: suma los clones de los últimos 14 días.
-// GitHub solo devuelve este dato al dueño del repositorio (token).
-const token = process.env.GITHUB_TOKEN;
-if (token) {
-  try {
-    const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'User-Agent': 'portfolio-build' };
-    const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/traffic/clones`, { headers, signal: AbortSignal.timeout(15000) });
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data.clones)) {
-        last14 = data.clones
-          .slice()
-          .sort((a: any, b: any) => String(a.timestamp).localeCompare(String(b.timestamp)))
-          .map((d: any) => ({
-            label: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(d.timestamp)),
-            value: Number(d.count) || 0,
-          }));
-        stats = { ...stats, days: data.clones, updated: new Date().toISOString() };
-      }
-    }
-  } catch { /* se usa el último dato guardado */ }
+// Ventana de 30 días terminando hoy; se completa con ceros para que el eje no mienta.
+// Con muchos días, la etiqueta del eje se espacia: nunca se solapan.
+const today = new Date();
+const byDay = new Map(stats.days.map((d) => [d.date.slice(0, 10), d.count]));
+const window30: { label: string; value: number }[] = [];
+for (let i = 29; i >= 0; i--) {
+  const d = new Date(today.getTime() - i * 86400_000);
+  const key = d.toISOString().slice(0, 10);
+  const day = d.getUTCDate();
+  // Se etiqueta cada ~5 días (y siempre el último) para que quepan sin solaparse.
+  const show = i === 0 || i % 5 === 0;
+  window30.push({ label: show ? fmtDate(key) : '', value: byDay.get(key) ?? 0 });
 }
+const last30 = window30.reduce((a, b) => a + b.value, 0);
 
-const series = last14.length
-  ? last14
-  : stats.days.slice(-14).map((d) => ({
-      label: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(d.date)),
-      value: d.count,
-    }));
+// Si el sitio arrancó hace menos de 30 días, el gráfico empieza en la primera visita.
+const first = stats.firstDay ? new Date(stats.firstDay) : null;
+const daysSinceFirst = first ? Math.floor((today.getTime() - first.getTime()) / 86400_000) + 1 : 30;
+const series = daysSinceFirst < 30 ? window30.slice(30 - Math.max(daysSinceFirst, 1)) : window30;
 
-const since = stats.updated
-  ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(stats.updated))
+const total = stats.total || last30;
+const hasData = stats.days.some((d) => d.count > 0);
+const pctEs = stats.byLang && stats.byLang.es + stats.byLang.en > 0
+  ? Math.round((stats.byLang.es / (stats.byLang.es + stats.byLang.en)) * 100)
   : null;
-const total = stats.total ?? series.reduce((a, b) => a + b.value, 0);
-const shown = series.length > 0;
+const since = stats.firstDay ? fmtFull(stats.firstDay) : null;
+const updated = stats.updated ? fmtDate(stats.updated) : null;
 ---
 <section class="site-metrics" id="metricas" aria-labelledby="metrics-title">
   <div class="wrap">
     <div class="pjpanel">
       <div class="pjpanel-head">
-        <h2 id="metrics-title">{t.metricsPanel.title}</h2>
-        {since && <p class="pjpanel-sub">{t.metricsPanel.since.replace('{date}', since)}</p>}
+        <h2 id="metrics-title">{m.title}</h2>
+        {since && <p class="pjpanel-sub">{m.since.replace('{date}', since)}</p>}
       </div>
 
-      {shown ? (
+      {hasData ? (
         <>
-          <dl class="pjpanel-kpis">
+          <dl class="pjpanel-kpis metrics-kpis-3">
             <div>
-              <dt>{t.metricsPanel.total}</dt>
+              <dt>{m.total}</dt>
               <dd>{total.toLocaleString(locale)}</dd>
             </div>
             <div>
-              <dt>{t.metricsPanel.last14}</dt>
-              <dd>{series.reduce((a, b) => a + b.value, 0).toLocaleString(locale)}</dd>
+              <dt>{m.last30}</dt>
+              <dd>{last30.toLocaleString(locale)}</dd>
             </div>
-            <div>
-              <dt>{t.metricsPanel.source}</dt>
-              <dd>{t.metricsPanel.sourceValue}</dd>
-            </div>
+            {stats.byLang && pctEs !== null && (
+              <div class="kpi-lang">
+                <dt>{m.byLang}</dt>
+                <dd class="lang-split">
+                  <span class="lang-num">{pctEs}% {m.langEs}</span>
+                  <span class="lang-num lang-num--en">{100 - pctEs}% {m.langEn}</span>
+                  <span class="lang-bar" aria-hidden="true">
+                    <span class="lang-bar-es" style={`--w:${pctEs}%`}></span>
+                  </span>
+                </dd>
+              </div>
+            )}
           </dl>
           <BarChart
             items={series}
-            title={t.metricsPanel.chartTitle}
-            unit={t.metricsPanel.unit}
+            title={m.chartTitle}
+            unit={m.unit}
             tableToggle={t.chartTableToggle}
             tableDay={t.chartTableLabel}
             tableValue={t.chartTableValue}
             id="panel-visitas"
           />
-          <p class="pjpanel-note">{t.metricsPanel.note}</p>
+          <p class="pjpanel-note">{m.note}{updated && ` · ${updated}`}</p>
         </>
       ) : (
-        <p class="pjpanel-sub pjpanel-empty">{t.metricsPanel.empty}</p>
+        <p class="pjpanel-sub pjpanel-empty">{m.empty}</p>
       )}
     </div>
   </div>
