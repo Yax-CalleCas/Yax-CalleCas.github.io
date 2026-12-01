@@ -22,11 +22,12 @@ if (!CODE || !TOKEN) {
 if (!/^[a-z0-9-]+$/i.test(CODE)) throw new Error('GOATCOUNTER_CODE inválido');
 
 const BASE = `https://${CODE}.goatcounter.com/api/v0`;
-const headers = { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' };
+const headers = { Authorization: `Bearer ${TOKEN}` };
 
 async function get(path) {
-  const res = await fetch(BASE + path, { headers, signal: AbortSignal.timeout(25000) });
-  if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
+  const url = BASE + path;
+  const res = await fetch(url, { headers, signal: AbortSignal.timeout(25000) });
+  if (!res.ok) throw new Error(`${path}: HTTP ${res.status} (URL: ${url})`);
   return res.json();
 }
 
