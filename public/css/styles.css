@@ -1639,6 +1639,27 @@ html:not(.js) .metrics-body, html:not(.js) .metrics-state { display: none; }
 
 /* Panel de visitas: tres cifras + reparto ES/EN */
 .metrics-kpis-3 .kpi-lang { grid-column: 1 / -1; }
+
+/* --- Estado live --- */
+.live-status {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  margin-top: 8px;
+  display: inline-block;
+  min-width: 0;
+}
+.live-status[data-state="offline"] { color: var(--muted); }
+.live-dot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%; background: var(--ok); margin-right: 4px;
+  flex-shrink: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-dot { animation: none; }
+}
+/* Estado offline explícito */
+.live-status[data-state="offline"] .live-dot { background: var(--muted); }
 @media (min-width: 720px) { .metrics-kpis-3 { grid-template-columns: 1fr 1fr 1.7fr; } .metrics-kpis-3 .kpi-lang { grid-column: auto; } }
 .lang-split { display: flex !important; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
 .lang-num { font-size: var(--fs-md); font-weight: 700; display: inline-flex; align-items: center; gap: 7px; }

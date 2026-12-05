@@ -96,6 +96,14 @@ const es = {
     unit: 'visitas',
     empty: 'Todavía no hay visitas registradas.',
     note: 'Métricas anónimas: sin cookies ni datos personales. Solo se guarda la página y el idioma.',
+    repoClicksNote: 'Clics en enlaces de repositorio',
+    repoClicksNoteExplanation: 'No se registran en las visitas del sitio',
+    // Live metrics (sobrescritas por live-visits.js cuando hay token)
+    liveUpdating: 'Actualizando...',
+    liveOk: 'En vivo',
+    liveUpdated: 'Actualizado a las {time}',
+    liveOffline: 'Sin conexión',
+    liveUnavailable: 'No disponible',
   },
   casePage: {
     back: 'Todos los proyectos',
@@ -247,6 +255,14 @@ const en: UI = {
     unit: 'visits',
     empty: 'No visits recorded yet.',
     note: 'Anonymous metrics: no cookies or personal data. Only the page and language are stored.',
+    repoClicksNote: 'Repository link clicks',
+    repoClicksNoteExplanation: 'Not tracked in site visits',
+    // Live metrics (sobrescritas por live-visits.js cuando hay token)
+    liveUpdating: 'Updating...',
+    liveOk: 'Live',
+    liveUpdated: 'Updated at {time}',
+    liveOffline: 'Offline',
+    liveUnavailable: 'Unavailable',
   },
   casePage: {
     back: 'All projects',

@@ -43,6 +43,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PUBLIC_GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE }}
+          PUBLIC_GOATCOUNTER_LIVE_TOKEN: ${{ secrets.GOATCOUNTER_LIVE_TOKEN }}
       - name: Probar cifras y trayectoria de Sobre mí
         run: npm run test:about
       - name: Validar HTML generado

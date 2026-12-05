@@ -80,21 +80,44 @@ La tarjeta de la portada enlaza a esa página; si el proyecto no tiene `caso`, e
 
 ## Panel de visitas
 
-El sitio mide visitas reales con **GoatCounter** (sin cookies, sin datos personales). Hay dos piezas:
+El sitio mide visitas reales con **GoatCounter** (sin cookies, sin datos personales). Hay tres piezas:
 
-1. **Contador en el navegador**: `src/lib/analytics.ts` inyecta el script de GoatCounter solo si existe `PUBLIC_GOATCOUNTER_CODE` y no es desarrollo. No cuenta el CV en PDF.
-2. **Panel**: `scripts/update-visits.mjs` pide a la API de GoatCounter los totales y la serie diaria, y los guarda en `data/visits.json`. El build solo lee ese archivo.
+1. **Script de CI**: `scripts/update-visits.mjs` pide a la API de GoatCounter los totales y la serie diaria, y guarda los datos en `data/visits.json`. Se ejecuta en el pipeline de CI con un token de escritura. El build solo lee ese archivo.
 
-Configuración (una vez):
+2. **Panel en el build**: `SiteMetrics.astro` lee `data/visits.json` y pinta las tres cifras, la barra ES/EN y el gráfico de 30 días. Este es el contenido inicial que ven todos los visitantes (fallback).
+
+3. **Panel en vivo** (opcional, sin rebuild): si se configura `PUBLIC_GOATCOUNTER_LIVE_TOKEN`, el script `public/js/live-visits.js` se carga después de la primera petición y actualiza el panel cada 60 s sin recargar la página. Los datos vienen directamente de la API de GoatCounter.
+
+### Configuración para visitable en vivo
 
 1. Crea una cuenta en [goatcounter.com](https://www.goatcounter.com) y anota tu código (`https://<codigo>.goatcounter.com`).
-2. En **Settings → API**, genera un token con permiso de lectura.
+2. En **Settings → API**, genera un token nuevo con solo el permiso **Read statistics** (y Read sites si hace falta). Este token será **público** en el HTML generado; no es dato sensible.
 3. En GitHub, **Settings → Secrets and variables → Actions**:
-   - **Variable** `GOATCOUNTER_CODE` con tu código.
-   - **Secret** `GOATCOUNTER_TOKEN` con el token.
-4. Haz un push o ejecuta el workflow a mano. El panel se llena en la siguiente ejecución.
+   - **Variable** `PUBLIC_GOATCOUNTER_CODE` con tu código (ej. `yaxcalle`).
+   - **Secret** `PUBLIC_GOATCOUNTER_LIVE_TOKEN` con el token de solo lectura.
+4. Haz un push o ejecuta el workflow a mano. El panel se actualizará en vivo en la siguiente ejecución.
 
-Sin esas credenciales el sitio funciona igual y el panel muestra su estado vacío; nunca cifras inventadas.
+### Rotar el token
+
+Si necesitas cambiar el token viejo:
+1. Genera uno nuevo en GoatCounter con el mismo permiso de solo lectura.
+2. Sustitúyelo en el secreto `PUBLIC_GOATCOUNTER_LIVE_TOKEN` de GitHub.
+3. Vuelve a hacer push para que el nuevo surta efecto.
+4. El token viejo deja de ser efectivo inmediatamente en el panel.
+
+### Sin token
+
+Si no hay `PUBLIC_GOATCOUNTER_LIVE_TOKEN`:
+- El panel muestra los datos del build (`data/visits.json`) tal como hoy.
+- No se hacen peticiones a GoatCounter desde el navegador.
+- No hay errores en consola y el panel queda idéntico.
+
+### Seguridad
+
+- El token se incluye como variable de entorno en el HTML generado (`<script id="visits-live-config">`). Cualquier persona puede ver el código en el origen, pero solo puede leer estadísticas públicas.
+- El token tiene permiso **solo de lectura** (`Read statistics`). No puede modificar ni borrar datos.
+- No se usan cookies, no se envían credenciales y el tráfico va directo a `https://<code>.goatcounter.com/api/v0`.
+- Si el token falla (401/403), el panel muestra "Sin conexión" y deja de reintentar.
 
 ## CV de una página
 
