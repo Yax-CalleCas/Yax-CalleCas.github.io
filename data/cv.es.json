@@ -311,10 +311,10 @@
     {
       "cargo": "Especialista en Investigación y Desarrollo",
       "cargoCorto": "I+D",
-      "empresa": "Mango",
-      "inicio": "2024-01",
+      "empresa": "Mango · Profesional independiente",
+      "inicio": "2026-08",
       "fin": null,
-      "ubicacion": "Perú",
+      "ubicacion": "Perú · Presencial",
       "logros": [
         "Investigación asistida por herramientas de inteligencia artificial y técnicas OSINT para apoyar la optimización de procesos.",
         "Uso de Prompt Engineering para automatizar tareas y analizar información."
@@ -325,28 +325,28 @@
       ]
     },
     {
+      "cargo": "Operario",
+      "cargoCorto": "Operaciones",
+      "empresa": "DOMINUS S.A.C. · Jornada completa",
+      "inicio": "2024-04",
+      "fin": "2026-04",
+      "ubicacion": "Tambogrande, Piura, Perú · Presencial",
+      "logros": [
+        "Configuración y operación de máquinas PND y apoyo en el control de calidad alimentaria.",
+        "Cumplimiento de procedimientos, trabajo en equipo y atención al detalle en un entorno de producción."
+      ],
+      "tecnologias": []
+    },
+    {
       "cargo": "Recepcionista asistente",
       "cargoCorto": "Recepción",
       "empresa": "Hotel del Valle, Tambogrande",
       "inicio": "2023-03",
       "fin": "2024-01",
-      "ubicacion": "Piura, Perú",
+      "ubicacion": "Piura, Perú · Presencial",
       "logros": [
         "Gestión de reservas y atención al cliente, manteniendo estándares de servicio.",
         "Apoyo en la optimización de procesos de recepción y resolución de incidencias."
-      ],
-      "tecnologias": []
-    },
-    {
-      "cargo": "Operario maquinista",
-      "cargoCorto": "Operaciones",
-      "empresa": "DOMINUS S.A.C.",
-      "inicio": "2021-11",
-      "fin": "2022-12",
-      "ubicacion": "Perú",
-      "logros": [
-        "Configuración y operación de máquinas PND y apoyo en el control de calidad alimentaria.",
-        "Cumplimiento de procedimientos, trabajo en equipo y atención al detalle en un entorno de producción."
       ],
       "tecnologias": []
     }
@@ -627,7 +627,7 @@
         "empleadores": [
           {
             "empresa": "Mango",
-            "inicio": "2024-01",
+            "inicio": "2026-08",
             "fin": null
           }
         ],
@@ -652,12 +652,12 @@
         ]
       },
       {
-        "cargo": "Operario maquinista",
+        "cargo": "Operario",
         "empleadores": [
           {
             "empresa": "DOMINUS S.A.C.",
-            "inicio": "2021-11",
-            "fin": "2022-12"
+            "inicio": "2024-04",
+            "fin": "2026-04"
           }
         ],
         "logros": [

@@ -311,10 +311,10 @@
     {
       "cargo": "Research and Development Specialist",
       "cargoCorto": "R&D",
-      "empresa": "Mango",
-      "inicio": "2024-01",
+      "empresa": "Mango · Independent professional",
+      "inicio": "2026-08",
       "fin": null,
-      "ubicacion": "Peru",
+      "ubicacion": "Peru · On-site",
       "logros": [
         "AI-assisted research and OSINT techniques to support process optimization.",
         "Use of Prompt Engineering to automate tasks and analyze information."
@@ -325,28 +325,28 @@
       ]
     },
     {
+      "cargo": "Machine Operator",
+      "cargoCorto": "Operations",
+      "empresa": "DOMINUS S.A.C. · Full-time",
+      "inicio": "2024-04",
+      "fin": "2026-04",
+      "ubicacion": "Tambogrande, Piura, Peru · On-site",
+      "logros": [
+        "Set up and operated PND machines and supported food quality control.",
+        "Followed procedures, worked in a team and paid attention to detail in a production environment."
+      ],
+      "tecnologias": []
+    },
+    {
       "cargo": "Assistant Receptionist",
       "cargoCorto": "Front desk",
       "empresa": "Hotel del Valle, Tambogrande",
       "inicio": "2023-03",
       "fin": "2024-01",
-      "ubicacion": "Piura, Peru",
+      "ubicacion": "Piura, Peru · On-site",
       "logros": [
         "Managed bookings and customer service while maintaining service standards.",
         "Supported the optimization of reception processes and incident resolution."
-      ],
-      "tecnologias": []
-    },
-    {
-      "cargo": "Machine Operator",
-      "cargoCorto": "Operations",
-      "empresa": "DOMINUS S.A.C.",
-      "inicio": "2021-11",
-      "fin": "2022-12",
-      "ubicacion": "Peru",
-      "logros": [
-        "Set up and operated PND machines and supported food quality control.",
-        "Followed procedures, worked in a team and paid attention to detail in a production environment."
       ],
       "tecnologias": []
     }
@@ -627,7 +627,7 @@
         "empleadores": [
           {
             "empresa": "Mango",
-            "inicio": "2024-01",
+            "inicio": "2026-08",
             "fin": null
           }
         ],
@@ -656,8 +656,8 @@
         "empleadores": [
           {
             "empresa": "DOMINUS S.A.C.",
-            "inicio": "2021-11",
-            "fin": "2022-12"
+            "inicio": "2024-04",
+            "fin": "2026-04"
           }
         ],
         "logros": [
