@@ -47,7 +47,7 @@
   },
   "perfil": [
     "Full-stack developer with a Systems Engineering background at Cibertec. I build complete applications: Java and Spring Boot backends, Angular and React frontends, and native mobile apps for Android (Kotlin) and iOS (SwiftUI).",
-    "I have built a multi-site hotel management system with bookings, folio and payments —overbooking prevented in PostgreSQL, idempotent payments and an immutable audit trail— and an order platform with RabbitMQ, a transactional outbox and payment reconciliation. Both with integration tests against real databases.",
+    "I have built a multi-site hotel management system with bookings, folio and payments —overbooking prevented in PostgreSQL, idempotent payments with overpayment blocking, tiered refunds based on each site's local time and an immutable audit trail— with an iOS app in progress, and an order platform with RabbitMQ, a transactional outbox and payment reconciliation. Both with integration tests against real databases.",
     "I am looking for a software development internship where I can contribute analytical skills, continuous learning and a results-driven approach."
   ],
   "ficha": [
@@ -66,15 +66,15 @@
       "estado": "personal",
       "tipo": "Full-stack",
       "titulo": "Hotel PMS — Multi-site hotel management",
-      "descripcion": "Hotel management system for 3 locations that replaced manual logs in notebooks and Excel sheets. It unifies bookings, check-in/out, folio, payments and reports in one place, with a web panel and a mobile app.",
+      "descripcion": "Hotel management system for 3 locations, modeled on real front-desk operations (notebook logs and Excel cash reconciliation). It unifies bookings, check-in/out, folio, payments and reports in one place, with a web panel and an iOS app in progress.",
       "logros": [
-        "Replaced the manual cash reconciliation: each location closed the day by adding receipts one by one, and management waited days for a consolidated view. The folio balance is now computed by the database in real time.",
-        "Consolidated reports from all 3 locations, previously assembled by hand in Excel, into a single dashboard with occupancy, ADR and RevPAR per site.",
+        "Designed around real front-desk cash reconciliation: each location closed the day by adding receipts one by one and management waited days for a consolidated view. The folio balance is computed by the database in real time.",
+        "Consolidates reports previously assembled by hand per location into one dashboard with occupancy, ADR and RevPAR.",
         "Overbooking prevented with a PostgreSQL EXCLUDE constraint: two receptionists cannot sell the same room even in simultaneous requests.",
-        "Idempotent payments and HMAC-signed QR; immutable audit through triggers that block UPDATE and DELETE.",
+        "Idempotent payments with overpayment blocking and tiered refunds based on each site's local time; HMAC-signed QR and immutable audit through triggers that block UPDATE and DELETE.",
         "In progress: AI-assisted reports that answer operational questions in natural language, instead of waiting for manual consolidation."
       ],
-      "nota": "Source available",
+      "nota": "Source available · iOS app in progress",
       "tecnologias": [
         "Java",
         "Spring Boot",
@@ -88,7 +88,7 @@
       "repo": "https://github.com/Yax-CalleCas/ApiHotelYax",
       "caso": {
         "problema": "Each location tracked bookings and cash in notebooks and Excel sheets, with a separate website per site. Closing the day took hours, and any mistake meant checking receipts one by one. Reports from the three locations were assembled by hand, so management decided on data that was days old. And with no real availability control, two receptionists could sell the same room.",
-        "solucion": "A single system for the 3 locations: bookings, check-in/out, folio and payments on one PostgreSQL database, with an Angular web panel and an iOS app. The folio balance is maintained by a trigger —not an Excel sum— and overbooking is blocked by an EXCLUDE constraint in the engine, atomic even under simultaneous requests. Reports come from the same database in real time.",
+        "solucion": "A single system for the 3 locations: bookings, check-in/out, folio and payments on one PostgreSQL database, with an Angular web panel and an iOS app in progress. The folio balance is maintained by a trigger —not an Excel sum— and overbooking is blocked by an EXCLUDE constraint in the engine, atomic even under simultaneous requests. Reports come from the same database in real time.",
         "periodo": "2026",
         "rol": "Full-stack development",
         "flujo": [
@@ -100,8 +100,7 @@
             "texto": "Pending booking (30 min)"
           },
           {
-            "texto": "50% deposit",
-            "tech": "JWT"
+            "texto": "50% deposit"
           },
           {
             "texto": "Reception approves payment"
@@ -554,7 +553,7 @@
     {
       "icono": "phone",
       "titulo": "Mobile development",
-      "descripcion": "Native apps for Android (Kotlin and Java) and iOS (SwiftUI), with Keychain, biometrics and offline mode."
+      "descripcion": "Native apps for Android (Kotlin and Java) and iOS (SwiftUI). The PMS iOS app is in progress on top of the deployed API."
     },
     {
       "icono": "checklist",
@@ -619,7 +618,7 @@
   "cvDoc": {
     "titular": "Full-Stack Developer | Java · Spring Boot · PostgreSQL · Angular · Android · iOS",
     "portafolio": "https://yax-callecas.github.io",
-    "perfil": "Full-stack developer with a Systems Engineering background (Cibertec). I build complete applications: Java 25 and Spring Boot backends, Angular frontends, and native mobile apps for Android (Kotlin) and iOS (SwiftUI). I replaced the manual logs and Excel cash reconciliation of a 3-location hotel chain with a system whose folio balance is computed in the database, and built an agronomic platform for mango growers in Piura with a stage-based catalog and an AI assistant. Both tested against real databases. Seeking a software development internship.",
+    "perfil": "Full-stack developer with a Systems Engineering background (Cibertec). I build complete applications: Java 25 and Spring Boot backends, Angular frontends, and native mobile apps for Android (Kotlin) and iOS (SwiftUI). I designed a 3-location hotel management system around real front-desk operations (notebook logs and Excel cash reconciliation), with a database-computed folio balance, idempotent payments and tiered refunds based on each site's local time, and built an agronomic platform for mango growers in Piura with a stage-based catalog and an AI assistant. Both tested against real databases. iOS app for the PMS in progress. Seeking a software development internship.",
     "experiencia": [
       {
         "cargo": "Research and Development Specialist",
@@ -671,11 +670,11 @@
         "titulo": "Hotel PMS — Multi-site hotel management",
         "estado": "public repository",
         "logros": [
-          "Replaced manual notebooks and Excel cash reconciliation for a 3-location chain: the folio balance is computed by the database in real time.",
-          "Consolidated reports previously assembled by hand per location into one dashboard: occupancy, ADR and RevPAR.",
-          "Overbooking prevented with a PostgreSQL EXCLUDE constraint; idempotent payments, HMAC-signed QR and trigger-based immutable audit.",
-          "10 test classes against a real PostgreSQL 18 with Testcontainers, including payment concurrency and security.",
-          "In progress: AI-assisted reports that answer operational questions in natural language."
+          "Designed to replace manual notebooks and Excel cash reconciliation for a 3-location chain: the folio balance is computed by the database in real time.",
+          "Consolidates reports previously assembled by hand per location into one dashboard: occupancy, ADR and RevPAR.",
+          "Overbooking prevented with a PostgreSQL EXCLUDE constraint; idempotent payments with overpayment blocking and tiered refunds based on each site's local time, HMAC-signed QR and trigger-based immutable audit.",
+          "76 tests in 10 classes: 8 integration classes with Testcontainers against a real PostgreSQL 18 (payment concurrency, security and schema constraints) plus unit tests for QR tokens and their configuration.",
+          "In progress: iOS app on top of the same API for bookings, QR payment and folio lookup."
         ]
       },
       {

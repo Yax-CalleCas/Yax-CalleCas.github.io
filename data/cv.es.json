@@ -47,7 +47,7 @@
   },
   "perfil": [
     "Desarrollador full-stack con formación en Ingeniería de Sistemas en Cibertec. Construyo aplicaciones completas: backend con Java y Spring Boot, frontend con Angular y React, y apps móviles nativas para Android (Kotlin) e iOS (SwiftUI).",
-    "He desarrollado un sistema de gestión hotelera multi-sede con reservas, folio y pagos —con anti-sobreventa garantizada en PostgreSQL, pagos idempotentes y auditoría inmutable— y una plataforma de pedidos con RabbitMQ, transactional outbox y conciliación de pagos. Ambos con pruebas de integración contra bases de datos reales.",
+    "He desarrollado un sistema de gestión hotelera multi-sede con reservas, folio y pagos —con anti-sobreventa garantizada en PostgreSQL, pagos idempotentes con bloqueo de sobrepago, reembolsos por tramos según la hora local de cada sede y auditoría inmutable—, con app iOS en desarrollo, y una plataforma de pedidos con RabbitMQ, transactional outbox y conciliación de pagos. Ambos con pruebas de integración contra bases de datos reales.",
     "Busco prácticas preprofesionales en desarrollo de software para aportar capacidad analítica, aprendizaje continuo y orientación a resultados."
   ],
   "ficha": [
@@ -66,15 +66,15 @@
       "estado": "personal",
       "tipo": "Full-stack",
       "titulo": "Hotel PMS — Gestión hotelera multi-sede",
-      "descripcion": "Sistema de gestión hotelera para 3 sedes que reemplazó el registro manual en cuadernos y hojas de Excel. Unifica reservas, check-in/out, folio, pagos y reportes en un solo lugar, con panel web y app móvil.",
+      "descripcion": "Sistema de gestión hotelera para 3 sedes, modelado sobre la operación real de recepción (registro en cuadernos y cuadre de caja en Excel). Unifica reservas, check-in/out, folio, pagos y reportes en un solo lugar, con panel web y app iOS en desarrollo.",
       "logros": [
-        "Reemplazó el cuadre de caja manual: cada sede cerraba el día sumando comprobantes uno por uno, y la gerencia esperaba días para consolidar. Ahora el saldo del folio lo calcula la base de datos en tiempo real.",
-        "Consolidó los reportes de las 3 sedes, que antes se armaban a mano en Excel, en un tablero único con ocupación, ADR y RevPAR por sede.",
+        "Diseñado a partir del cuadre de caja manual de recepción: cada sede cerraba el día sumando comprobantes uno por uno y la gerencia esperaba días para consolidar. El saldo del folio lo calcula la base de datos en tiempo real.",
+        "Consolida en un tablero único los reportes que antes se armaban a mano sede por sede, con ocupación, ADR y RevPAR.",
         "Anti-sobreventa con restricción EXCLUDE en PostgreSQL: dos recepcionistas no pueden vender la misma habitación ni en peticiones simultáneas.",
-        "Pagos idempotentes y QR firmado con HMAC; auditoría inmutable por triggers que bloquean UPDATE y DELETE.",
-        "En desarrollo: reportes asistidos por IA que responden en lenguaje natural sobre la operación, para no esperar la consolidación manual."
+        "Pagos idempotentes con bloqueo de sobrepago y reembolsos por tramos según la hora local de cada sede; QR firmado con HMAC y auditoría inmutable por triggers que bloquean UPDATE y DELETE.",
+        "En desarrollo: app iOS sobre la misma API para reservas, pago por QR y consulta de folio."
       ],
-      "nota": "Código disponible",
+      "nota": "Código disponible · app iOS en desarrollo",
       "tecnologias": [
         "Java",
         "Spring Boot",
@@ -88,7 +88,7 @@
       "repo": "https://github.com/Yax-CalleCas/ApiHotelYax",
       "caso": {
         "problema": "Cada sede llevaba sus reservas y su caja en cuadernos y hojas de Excel, con un sitio web distinto por local. Cuadrar el día tomaba horas y cualquier error obligaba a revisar comprobante por comprobante. Los reportes de las tres sedes se armaban a mano, uno por uno, así que la gerencia decidía con datos de días atrás. Y como no había control real de disponibilidad, dos recepcionistas podían vender la misma habitación.",
-        "solucion": "Un solo sistema para las 3 sedes: reservas, check-in/out, folio y pagos sobre la misma base PostgreSQL, con panel web en Angular y app en iOS. El saldo del folio lo mantiene un trigger —no una suma en Excel— y la anti-sobreventa es una restricción EXCLUDE del motor, atómica incluso con peticiones simultáneas. Los reportes salen de la misma base en tiempo real.",
+        "solucion": "Un solo sistema para las 3 sedes: reservas, check-in/out, folio y pagos sobre la misma base PostgreSQL, con panel web en Angular y app iOS en desarrollo. El saldo del folio lo mantiene un trigger —no una suma en Excel— y la anti-sobreventa es una restricción EXCLUDE del motor, atómica incluso con peticiones simultáneas. Los reportes salen de la misma base en tiempo real.",
         "periodo": "2026",
         "rol": "Desarrollo full-stack",
         "flujo": [
@@ -100,8 +100,7 @@
             "texto": "Reserva pendiente (30 min)"
           },
           {
-            "texto": "Depósito del 50 %",
-            "tech": "JWT"
+            "texto": "Depósito del 50 %"
           },
           {
             "texto": "Recepción aprueba el pago"
@@ -554,7 +553,7 @@
     {
       "icono": "phone",
       "titulo": "Desarrollo móvil",
-      "descripcion": "Apps nativas para Android (Kotlin y Java) e iOS (SwiftUI), con Keychain, biometría y modo offline."
+      "descripcion": "Apps nativas para Android (Kotlin y Java) e iOS (SwiftUI). La app iOS del PMS está en desarrollo sobre la API ya desplegada."
     },
     {
       "icono": "checklist",
@@ -619,7 +618,7 @@
   "cvDoc": {
     "titular": "Desarrollador Full-Stack | Java · Spring Boot · PostgreSQL · Angular · Android · iOS",
     "portafolio": "https://yax-callecas.github.io",
-    "perfil": "Desarrollador full-stack con formación en Ingeniería de Sistemas (Cibertec). Construyo aplicaciones completas: backend con Java 25 y Spring Boot, frontend con Angular, y apps móviles nativas para Android (Kotlin) e iOS (SwiftUI). Reemplacé el registro manual y el cuadre de caja en Excel de una cadena hotelera de 3 sedes por un sistema con folio calculado en base de datos, y desarrollé una plataforma agronómica para productores de mango en Piura con catálogo por etapa fenológica y asistente de IA. Ambas con pruebas de integración contra bases de datos reales. Busco prácticas preprofesionales en desarrollo de software.",
+    "perfil": "Desarrollador full-stack con formación en Ingeniería de Sistemas (Cibertec). Construyo aplicaciones completas: backend con Java 25 y Spring Boot, frontend con Angular, y apps móviles nativas para Android (Kotlin) e iOS (SwiftUI). Diseñé un sistema de gestión hotelera de 3 sedes a partir de la operación real de recepción (registro en cuadernos y cuadre de caja en Excel), con folio calculado en base de datos, pagos idempotentes y reembolsos por tramos según la hora local de cada sede, y desarrollé una plataforma agronómica para productores de mango en Piura con catálogo por etapa fenológica y asistente de IA. Ambas con pruebas de integración contra bases de datos reales. App iOS del PMS en desarrollo. Busco prácticas preprofesionales en desarrollo de software.",
     "experiencia": [
       {
         "cargo": "Especialista en Investigación y Desarrollo",
@@ -671,11 +670,11 @@
         "titulo": "Hotel PMS — Gestión hotelera multi-sede",
         "estado": "repositorio público",
         "logros": [
-          "Reemplazó el registro manual en cuadernos y el cuadre de caja en Excel de una cadena de 3 sedes: el saldo del folio lo calcula la base de datos en tiempo real.",
-          "Consolidó en un tablero los reportes que antes se armaban a mano sede por sede: ocupación, ADR y RevPAR.",
-          "Anti-sobreventa con restricción EXCLUDE en PostgreSQL; pagos idempotentes, QR firmado con HMAC y auditoría inmutable por triggers.",
-          "10 clases de prueba contra PostgreSQL 18 real con Testcontainers, incluidas concurrencia de pagos y seguridad.",
-          "En desarrollo: reportes asistidos por IA que responden en lenguaje natural sobre la operación."
+          "Diseñado para reemplazar el registro manual en cuadernos y el cuadre de caja en Excel de una cadena de 3 sedes: el saldo del folio lo calcula la base de datos en tiempo real.",
+          "Consolida en un tablero los reportes que antes se armaban a mano sede por sede: ocupación, ADR y RevPAR.",
+          "Anti-sobreventa con restricción EXCLUDE en PostgreSQL; pagos idempotentes con bloqueo de sobrepago y reembolsos por tramos según la hora local de cada sede, QR firmado con HMAC y auditoría inmutable por triggers.",
+          "76 pruebas en 10 clases: 8 de integración con Testcontainers contra PostgreSQL 18 real (concurrencia de pagos, seguridad y restricciones del esquema) y pruebas unitarias de los tokens QR y su configuración.",
+          "En desarrollo: app iOS sobre la misma API para reservas, pago por QR y consulta de folio."
         ]
       },
       {
