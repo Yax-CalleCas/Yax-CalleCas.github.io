@@ -12,16 +12,18 @@ const counts = [
   { value: cv.formacion.length, label: t.aboutStats.certifications },
 ].filter((s) => s.value > 0);
 const steps = journey(cv, t.present);
-// Monograma en lugar de retrato: iniciales del nombre corto ("Yaxon Calle" → YC)
-const iniciales = cv.persona.nombreCorto.split(/\s+/).filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 ---
 <section class="step" id="sobre-mi" aria-labelledby="sobre-title">
   <header class="step-head reveal">
     <h2 id="sobre-title">{t.about}</h2>
   </header>
   <div class="about">
-    <figure class="about-photo about-photo--monogram reveal" aria-hidden="true">
-      <span class="monogram">{iniciales}</span>
+    <figure class="about-photo reveal">
+      <picture>
+        <source srcset="/assets/foto-yaxon.webp" type="image/webp">
+        <img src="/assets/foto-yaxon.jpg" width="680" height="680" loading="lazy" decoding="async"
+          alt={cv.lang === 'es' ? 'Retrato de Yaxon Calle Castillo' : 'Portrait of Yaxon Calle Castillo'}>
+      </picture>
     </figure>
     <div class="about-text reveal">
       {cv.perfil.map((p) => <p>{p}</p>)}
