@@ -70,8 +70,6 @@ const series = daysSinceFirst < 30 ? window30.slice(30 - Math.max(daysSinceFirst
 
 const total = stats.total || last30;
 const hasData = stats.days.some((d) => d.count > 0);
-// Repo link clicks aren't tracked by GoatCounter (page views only)
-const repoClicksNotTracked = true;
 const pctEs = stats.byLang && stats.byLang.es + stats.byLang.en > 0
   ? Math.round((stats.byLang.es / (stats.byLang.es + stats.byLang.en)) * 100)
   : null;
@@ -88,11 +86,6 @@ const updated = stats.updated ? fmtDate(stats.updated) : null;
 
       {hasData ? (
         <>
-          {/* Repo link clicks aren't tracked: GoatCounter only counts page views */}
-          <div class="kpi-repo-note">
-            <dt>{m.repoClicksNote}</dt>
-            <dd>{m.repoClicksNoteExplanation}</dd>
-          </div>
           <dl class="pjpanel-kpis metrics-kpis-3">
             <div>
               <dt>{m.total}</dt>
@@ -136,8 +129,10 @@ const updated = stats.updated ? fmtDate(stats.updated) : null;
 <!-- Live visits config & script: only if token is available -->
 {liveConfig ? (
   <>
-    <script type="application/json" id="visits-live-config">
-      {JSON.stringify({
+    <script
+      type="application/json"
+      id="visits-live-config"
+      set:html={JSON.stringify({
         endpoint: liveConfig.base + '/stats/total',
         token: liveConfig.token,
         locale,
@@ -147,6 +142,8 @@ const updated = stats.updated ? fmtDate(stats.updated) : null;
         liveUpdated: m.liveUpdated,
         liveOffline: m.liveOffline,
         liveUnavailable: m.liveUnavailable,
+        langEs: m.langEs,
+        langEn: m.langEn,
         unit: m.unit,
         initial: {
           total: stats.total || 0,
@@ -156,7 +153,7 @@ const updated = stats.updated ? fmtDate(stats.updated) : null;
           firstDay: stats.firstDay,
         },
       }).replace(/</g, '\u003c')}
-    </script>
+    />
     <script is:inline src="/js/live-visits.js" defer></script>
   </>
 ) : null}

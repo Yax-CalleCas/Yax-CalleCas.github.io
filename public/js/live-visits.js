@@ -1,350 +1,195 @@
-/* Live Visits — panel de visitas en vivo desde GoatCounter
-   IIFE, vanilla ES5, sin dependencias, estilo main.js.
-   Actualiza el panel #metricas cada 60 s cuando la pestaña es visible.
-*/
+/* Live Visits — panel de visitas en vivo desde GoatCounter.
+   IIFE, vanilla ES5, sin dependencias. Actualiza el panel #metricas cada 60 s
+   cuando la pestaña está visible; sin token el script ni se carga. */
 (function () {
   'use strict';
 
-  // --- Configuración desde el JSON inyectado por Astro ---
   var configEl = document.getElementById('visits-live-config');
-  if (!configEl) return; // nothing to do
+  if (!configEl) return;
 
-  var config = JSON.parse(configEl.textContent);
-  var baseEndpoint = config.endpoint;
+  var config;
+  try { config = JSON.parse(configEl.textContent); } catch (e) { return; }
+  var base = config.endpoint; // .../api/v0/stats/total
   var token = config.token;
-  var locale = config.locale; // 'es-PE' o 'en-US'
+  var locale = config.locale || 'es-PE';
 
-  // Traducciones (mismo orden que metricsPanel)
-  var liveUpdating = config.liveUpdating || 'Updating...';
-  var liveOk = config.liveOk || 'Live';
-  var liveUpdatedTemplate = config.liveUpdated || 'Updated at {time}';
-  var liveOffline = config.liveOffline || 'Offline';
-  var liveUnavailable = config.liveUnavailable || 'Unavailable';
+  var liveUpdating = config.liveUpdating || 'Actualizando...';
+  var liveOk = config.liveOk || 'En vivo';
+  var liveOffline = config.liveOffline || 'Sin conexión';
+  var liveUnavailable = config.liveUnavailable || 'No disponible';
 
-  // Elementos del DOM del panel de métricas
-  var metricsSection = document.getElementById('metricas');
-  if (!metricsSection) return;
+  var section = document.getElementById('metricas');
+  if (!section) return;
+  var panel = section.querySelector('.pjpanel');
+  var totalEl = section.querySelector('.metrics-kpis-3 > div:nth-child(1) dd');
+  var last30El = section.querySelector('.metrics-kpis-3 > div:nth-child(2) dd');
+  var pctEsEl = section.querySelector('.kpi-lang .lang-num');
+  var pctEnEl = section.querySelector('.kpi-lang .lang-num--en');
+  var barEsEl = section.querySelector('.lang-bar-es');
+  var chartEl = document.getElementById('panel-visitas');
+  var cols = chartEl ? chartEl.querySelectorAll('.barchart-col') : [];
+  var rows = chartEl ? chartEl.querySelectorAll('.barchart-table tbody tr') : [];
 
-  var kpiTotalEl = metricsSection.querySelector('.pjpanel-kpis .metrics-kpis-3 div:first-child dd');
-  var kpiLast30El = metricsSection.querySelector('.pjpanel-kpis .metrics-kpis-3 div:nth-child(2) dd');
-  var kpiPctEsEl = metricsSection.querySelector('.kpi-lang .lang-num');
-  var kpiPctEnEl = metricsSection.querySelector('.kpi-lang .lang-num--en');
-  var langBarEsEl = metricsSection.querySelector('.lang-bar .lang-bar-es');
-  var barChartEl = metricsSection.querySelector('.barchart');
-  var statusEl = metricsSection.querySelector('[role="status"]');
-  var detailsEl = barChartEl ? barChartEl.querySelector('.barchart-table') : null;
-
-  // Estado interno
-  var cache = null; // { total, last30, pctEs, days, firstDay, updated }
-  var failureCount = 0;
-  var pollingInterval = null;
-  var isHidden = false;
-
-  // Contenedores del gráfico (30 columnas existentes)
-  var cols = null;
-  var maxValue = 1; // para calcular --h%
-
-  // Inicializar colecciones de columnas después de un micro-tick
-  function initCols() {
-    cols = document.querySelectorAll('#panel-visitas .barchart-col');
-    // Recalcular máximo de los datos actuales (del build o del cache)
-    if (cache && cache.days) {
-      var max = 0;
-      cache.days.forEach(function (d) { if (d.count > max) max = d.count; });
-      maxValue = max || 1;
-    } else {
-      maxValue = 1;
+  var statusEl = section.querySelector('.live-status');
+  if (!statusEl) {
+    statusEl = document.createElement('p');
+    statusEl.className = 'live-status';
+    statusEl.setAttribute('role', 'status');
+    statusEl.setAttribute('aria-live', 'polite');
+    var dot = document.createElement('span');
+    dot.className = 'live-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    statusEl.appendChild(dot);
+    statusEl.appendChild(document.createTextNode(''));
+    if (panel) {
+      var head = panel.querySelector('.pjpanel-head');
+      if (head && head.nextSibling) panel.insertBefore(statusEl, head.nextSibling);
+      else panel.insertBefore(statusEl, panel.firstChild);
     }
   }
 
-  // Formatear número con Intl
-  function formatNumber(num) {
-    return new Intl.NumberFormat(locale).format(num);
+  function fmt(n) { return new Intl.NumberFormat(locale).format(n); }
+  function clock() {
+    try {
+      return new Date().toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return ''; }
+  }
+  function setStatus(text, state) {
+    if (!statusEl) return;
+    statusEl.lastChild.nodeValue = text;
+    statusEl.setAttribute('data-state', state || 'ok');
   }
 
-  // Formetear tiempo HH:MM en UTC
-  function formatTime(isoString) {
-    if (!isoString) return '';
-    var d = new Date(isoString);
-    var h = ('0' + d.getUTCHours()).slice(-2);
-    var m = ('0' + d.getUTCMinutes()).slice(-2);
-    return h + ':' + m;
-  }
+  var cache = null;
+  var failures = 0;
+  var timer = null;
 
-  // Actualizar KPIs principales
-  function updateKpis() {
-    if (!cache) return;
-    if (kpiTotalEl) kpiTotalEl.textContent = formatNumber(cache.total);
-    if (kpiLast30El) kpiLast30El.textContent = formatNumber(cache.last30);
-    // Porcentaje ES/EN
-    if (kpiPctEsEl) kpiPctEsEl.textContent = cache.pctEs === null ? '' : cache.pctEs;
-    if (kpiPctEnEl) kpiPctEnEl.textContent = cache.pctEs !== null ? (100 - cache.pctEs) : '';
-    // Barra de idioma
-    if (langBarEsEl) langBarEsEl.style.width = (cache.pctEs !== null ? cache.pctEs : 0) + '%';
-  }
+  function iso(d) { return d.toISOString().replace(/\.\d{3}Z$/, 'Z'); }
 
-  // Actualizar gráfico: 30 columnas reutilizadas
-  function updateBarChart() {
-    if (!cols || !cache || !cache.days) return;
-
-    // Llenar valores en las 30 columnas (huecos a 0)
-    for (var i = 0; i < 30; i++) {
-      var day = cache.days[i];
-      var val = day ? day.count : 0;
-      var col = cols[i];
-      if (col) {
-        // Actualizar valor (solo donde ya había etiqueta; conservar regla de etiquetado)
-        var valSpan = col.querySelector('.barchart-value');
-        if (valSpan) {
-          valSpan.textContent = formatNumber(val);
-        }
-        // Actualizar barra height
-        var pct = (val / maxValue) * 100;
-        var bar = col.querySelector('.barchart-bar');
-        if (bar) bar.style.height = pct + '%';
-        // Etiqueta bajo la barra (regla: cada ~5 días, siempre el último)
-        var labelSpan = col.querySelector('.barchart-label');
-        if (labelSpan) {
-          // Simular la regla del build: etiqueta cada ~5 días (y siempre el último i===29)
-          var show = (i === 29) || (i % 5 === 0);
-          labelSpan.textContent = show ? formatNumber(val) : '';
-          labelSpan.style.display = 'block';
-        }
-        // Asegurar_display none para los que no deben tener label
-        if (labelSpan && !show) labelSpan.style.display = 'none';
+  function request(url) {
+    return fetch(url, {
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined
+    }).then(function (res) {
+      if (res.status === 401 || res.status === 403) {
+        var err = new Error('auth'); err.auth = true; throw err;
       }
-    }
-
-    // Actualizar aria-label del contenedor principal
-    var ariaText = 'Visitas por día';
-    if (cache.total && cache.total > 0) {
-      ariaText = cache.total + ' ' + locale + ' visits per day';
-    }
-    var barchartEl = document.getElementById('panel-visitas');
-    if (barchartEl) barchartEl.setAttribute('aria-label', ariaText);
-
-    // Actualizar tabla detalles
-    if (detailsEl) {
-      var rows = detailsEl.querySelectorAll('tbody tr');
-      // Llenar filas con datos de los últimos días
-      var daysToShow = cache.days.slice(0, 30);
-      rows.forEach(function (row, idx) {
-        if (daysToShow[idx]) {
-          row.querySelector('td:first-child') ? row.querySelector('td:first-child').textContent = daysToShow[idx].date.slice(5) : '';
-          row.querySelectorAll('td')[1] ? row.querySelectorAll('td')[1].textContent = formatNumber(daysToShow[idx].count) : '';
-        }
-      });
-    }
-  }
-
-  // Actualizar estado visible
-  function updateStatus(message, isError) {
-    if (!statusEl) {
-      // Crear elemento de estado si no existe
-      statusEl = document.createElement('div');
-      statusEl.setAttribute('role', 'status');
-      statusEl.setAttribute('aria-live', 'polite');
-      statusEl.className = 'live-status';
-      metricsSection.insertBefore(statusEl, metricsSection.firstElementChild);
-    }
-    statusEl.textContent = message;
-    if (isError) statusEl.classList.add('live-status--offline');
-    else statusEl.classList.remove('live-status--offline');
-  }
-
-  // Fetch datos de GoatCounter
-  function fetchStats() {
-    if (navigator.onLine === false) {
-      updateStatus(liveOffline, true);
-      return null;
-    }
-
-    var abort = new AbortController();
-    var timeoutId = setTimeout(function () { abort.abort(); }, 10000);
-
-    return fetch(baseEndpoint + '?start=' + new Date().toISOString().slice(0, 10) + 'T00:00:00Z' + '&end=' + new Date().toISOString().slice(0, 10) + 'T23:59:59Z', {
-      headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
-      signal: abort.signal
-    })
-    .then(function (res) {
-      clearTimeout(timeoutId);
-      if (!res.ok) {
-        var text = res.statusText || '';
-        if (res.status === 401 || res.status === 403) {
-          updateStatus(liveUnavailable, true);
-          failureCount++;
-          if (failureCount >= 2) {
-            clearInterval(pollingInterval);
-            pollingInterval = null;
-            updateStatus(liveOffline, true);
-          }
-          return null;
-        }
-        throw new Error('HTTP ' + res.status);
-      }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
-    })
-    .then(function (data) {
-      failureCount = 0; // reset failures on success
+    });
+  }
 
-      // /stats/total
-      var total = 0;
-      var days = [];
-      var pctEs = null;
-      var firstDay = null;
+  function paint() {
+    if (!cache) return;
+    if (totalEl) totalEl.textContent = fmt(cache.total);
+    if (last30El) last30El.textContent = fmt(cache.last30);
+    if (cache.pctEs !== null) {
+      if (pctEsEl) pctEsEl.textContent = cache.pctEs + '% ' + (config.langEs || 'Español');
+      if (pctEnEl) pctEnEl.textContent = (100 - cache.pctEs) + '% ' + (config.langEn || 'Inglés');
+      if (barEsEl) barEsEl.style.setProperty('--w', cache.pctEs + '%');
+    }
+
+    var days = cache.days;
+    if (!chartEl || !cols.length || !days.length) return;
+    // Alinear los últimos 30 días con las 30 columnas (más antigua → más nueva).
+    var window = days.slice(-cols.length);
+    var max = 1;
+    for (var k = 0; k < window.length; k++) if (window[k].count > max) max = window[k].count;
+    var offset = cols.length - window.length;
+
+    for (var i = 0; i < cols.length; i++) {
+      var col = cols[i];
+      var day = window[i - offset];
+      var val = day ? day.count : 0;
+      var bar = col.querySelector('.barchart-bar');
+      if (bar) bar.style.setProperty('--h', Math.round((val / max) * 100) + '%');
+      // Las etiquetas de fecha del eje no se tocan: las puso el build.
+      var valueEl = col.querySelector('.barchart-value');
+      if (valueEl) valueEl.textContent = fmt(val);
+    }
+
+    // Tabla: solo la celda de valor; la fecha la puso el build.
+    for (var j = 0; j < rows.length; j++) {
+      var d = days[days.length - rows.length + j];
+      var cells = rows[j].querySelectorAll('td');
+      if (d && cells.length > 1) cells[1].textContent = fmt(d.count);
+    }
+  }
+
+  function run() {
+    if (navigator.onLine === false) { setStatus(liveOffline, 'offline'); return; }
+    setStatus(liveUpdating, 'updating');
+
+    var end = new Date();
+    var start = new Date(end.getTime() - 400 * 86400000);
+    var range = '?start=' + encodeURIComponent(iso(start)) + '&end=' + encodeURIComponent(iso(end));
+    var hitsParams = range + '&limit=100&group=day';
+
+    Promise.all([
+      request(base + range),
+      request(base.replace('/stats/total', '/stats/hits') + hitsParams).catch(function () { return null; })
+    ]).then(function (out) {
+      var totalData = out[0] || {};
+      var hitsData = out[1];
+
+      var days = Array.isArray(totalData.stats) ? totalData.stats.map(function (r) {
+        return { date: String(r.day || ''), count: Number(r.daily) || 0 };
+      }).filter(function (d) { return d.date; }) : [];
+
       var last30 = 0;
+      for (var i = Math.max(0, days.length - 30); i < days.length; i++) last30 += days[i].count;
 
-      if (data && data.total !== undefined) {
-        total = Number(data.total);
-      }
-      // Si no viene total, intentar sumar daily de stats
-      if (!total && data && data.stats && Array.isArray(data.stats)) {
-        var sums = data.stats.reduce(function (sum, r) { return sum + (Number(r.daily) || 0); }, 0);
-        total = sums;
-      }
-
-      // Daily series: stats[].daily
-      if (data && data.stats && Array.isArray(data.stats)) {
-        days = data.stats.map(function (r) { return { date: r.day, count: Number(r.daily) || 0 }; });
-      }
-
-      // Reparto ES/EN desde hits
-      var es = 0, en = 0;
-      if (data && data.hits && Array.isArray(data.hits)) {
-        for (var _i = 0; _i < data.hits.length; _i++) {
-          var path = String(data.hits[_i].path || '');
-          var count = Number(data.hits[_i].count) || 0;
-          if (path === '/en' || path.startsWith('/en/')) en += count;
-          else es += count;
+      var pctEs = null;
+      if (hitsData && Array.isArray(hitsData.hits)) {
+        var es = 0, en = 0;
+        for (var h = 0; h < hitsData.hits.length; h++) {
+          var path = String(hitsData.hits[h].path || '');
+          var n = Number(hitsData.hits[h].count) || 0;
+          if (path === '/en' || path.indexOf('/en/') === 0) en += n; else es += n;
         }
-      }
-      if (es + en > 0) pctEs = Math.round((es / (es + en)) * 100);
-
-      // firstDay: primer día con count > 0
-      if (days && days.length > 0) {
-        var firstWithData = days.find(function (d) { return d.count > 0; });
-        firstDay = firstWithData ? firstWithData.date : null;
+        if (es + en > 0) pctEs = Math.round((es / (es + en)) * 100);
       }
 
-      // últimos 30 días sumando
-      if (days && days.length > 0) {
-        var _last30 = 0;
-        for (var _j = 0; _j < Math.min(days.length, 30); _j++) {
-          _last30 += days[_j].count;
-        }
-        last30 = _last30;
-      }
-
-      return {
-        total: total,
+      cache = {
+        total: Number(totalData.total) || days.reduce(function (a, d) { return a + d.count; }, 0),
         last30: last30,
         pctEs: pctEs,
-        days: days,
-        firstDay: firstDay,
-        updated: new Date().toISOString()
+        days: days
       };
-    })
-    .catch(function (err) {
-      clearTimeout(timeoutId);
-      // 401/403: parar definitivamente
-      if (err && err.message && (err.message.includes('HTTP 401') || err.message.includes('HTTP 403'))) {
-        failureCount = 99; // marker para parar
-        updateStatus(liveUnavailable, true);
-        if (pollingInterval) {
-          clearInterval(pollingInterval);
-          pollingInterval = null;
-        }
-        return null;
+      failures = 0;
+      paint();
+      setStatus(liveOk + ' · ' + clock(), 'ok');
+      try {
+        sessionStorage.setItem('visits-live-cache-v1', JSON.stringify({ ts: Date.now(), data: cache }));
+      } catch (e) {}
+    }).catch(function (err) {
+      if (err && err.auth) {
+        setStatus(liveUnavailable, 'offline');
+        clearInterval(timer); timer = null;
+        return;
       }
-      // Otro error: contar fallos
-      failureCount++;
-      if (failureCount >= 2) {
-        updateStatus(liveOffline, true);
-        if (pollingInterval) {
-          clearInterval(pollingInterval);
-          pollingInterval = null;
-        }
-      }
-      return null;
+      failures++;
+      setStatus(liveOffline, 'offline');
+      if (failures >= 3) { clearInterval(timer); timer = null; }
     });
   }
 
-  // Ejecutar una petición y actualizar DOM
-  function runCycle() {
-    updateStatus(liveUpdating, false);
-    return fetchStats().then(function (data) {
-      if (!data) return; // error o sin token
-
-      // Guardar en cache
-      cache = data;
-
-      // Actualizar KPIs
-      updateKpis();
-
-      // Actualizar gráfico
-      updateBarChart();
-
-      // Actualizar estado "En vivo · actualizado HH:MM"
-      var updatedStr = liveOk + ' · ' + formatTime(cache.updated);
-      updateStatus(updatedStr, false);
-    });
-  }
-
-  // --- Cycling y polling ---
-
-  // Primera ejecución después de window.load + requestIdleCallback
-  function startFirstCycle() {
-    if (window.requestIdleCallback) {
-      window.requestIdleCallback(function () { setTimeout(runCycle, 200); });
-    } else {
-      setTimeout(runCycle, 1200);
-    }
-  }
-
-  // Polling cada 60 s
-  function startPolling() {
-    if (pollingInterval) clearInterval(pollingInterval);
-    pollingInterval = setInterval(function () {
-      if (!isHidden) runCycle();
-    }, 60000);
-  }
-
-  // Visibility change handling
-  document.addEventListener('visibilitychange', function () {
-    isHidden = document.hidden;
-    if (!isHidden && pollingInterval) {
-      // Reanudar y refrescar al volver a primer plano
-      runCycle();
-    }
-  });
-
-  // --- Init ---
-
-  // Cache sessionStorage por navegar / /en/
+  // Pintar al instante si hay una respuesta de los últimos 45 s.
   try {
-    var cached = sessionStorage.getItem('visits-live-cache-v1');
-    if (cached) {
-      var now = Date.now();
-      var meta = JSON.parse(cached);
-      if (now - meta.ts < 45000) {
-        cache = meta.data;
-        // Aplicar inmediatamente sin hacer petición
-        updateKpis();
-        updateBarChart();
-        var updatedStr = liveOk + ' · ' + formatTime(cache.updated);
-        updateStatus(updatedStr, false);
-      }
-    }
+    var saved = JSON.parse(sessionStorage.getItem('visits-live-cache-v1') || 'null');
+    if (saved && saved.data && Date.now() - saved.ts < 45000) { cache = saved.data; paint(); }
   } catch (e) {}
 
-  // Empezar después de load
-  window.addEventListener('load', function () {
-    initCols();
-    startFirstCycle();
-    startPolling();
+  timer = setInterval(function () {
+    if (!document.hidden) run();
+  }, 60000);
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) run();
   });
 
-  // Exposición mínima para pruebas (opcional)
-  window.liveVisits = { updateStatus: updateStatus, refresh: runCycle };
+  if (document.readyState === 'complete') run();
+  else window.addEventListener('load', run);
 
+  window.liveVisits = { refresh: run };
 })();
