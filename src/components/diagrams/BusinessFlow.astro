@@ -1,0 +1,63 @@
+---
+/** Flujo del negocio generado desde `caso.flujo`: tarjetas, conectores y entrada animada. */
+interface FlowStep { texto: string; tech?: string }
+interface Props { steps: FlowStep[] }
+const { steps } = Astro.props;
+
+const ICONS: Array<[RegExp, string]> = [
+  [/postgres|sql|base de datos|database/i, 'postgresql'],
+  [/rabbit|cola|queue|outbox/i, 'branch'],
+  [/hmac|firma|sign|webhook/i, 'shield'],
+  [/jwt|token|sesi[oó]n|session/i, 'lock'],
+  [/recep|aprueba|approv/i, 'users'],
+  [/b[uú]squeda|search|disponib|availab/i, 'search'],
+  [/consulta|s[ií]ntoma|symptom|plaga|pest/i, 'search'],
+  [/etapa|stage|cultivo|crop|variedad|variety/i, 'layers'],
+  [/check-?out|limpieza|housekeeping/i, 'check'],
+  [/check-?in|llegada|arrival/i, 'phone'],
+  [/\bia\b|\bai\b|asistente|assistant/i, 'ai'],
+  [/conciliaci|reconcil|confirma|confirm/i, 'check'],
+  [/dep[oó]sito|deposit|pago|pay|insumo|supply|product/i, 'cart'],
+  [/reserva|booking|pendiente|pending/i, 'doc'],
+  [/docker|despliegue|deploy|render/i, 'server'],
+];
+const iconFor = (s: FlowStep, i: number) => {
+  const hay = `${s.tech ?? ''} ${s.texto}`;
+  const hit = ICONS.find(([re]) => re.test(hay));
+  // Si el primer paso es una búsqueda, el globo de "search" es más legible que el logo de la BD.
+  if (i === 0 && hit && hit[1] === 'postgresql') return 'search';
+  return hit ? hit[1] : 'check';
+};
+---
+<figure class="bf" data-flow style={`--n:${steps.length}`}>
+  <ol class="bf-track">
+    {steps.map((step, i) => (
+      <li class:list={['bf-step', { 'bf-step--tech': !!step.tech }]} style={`--i:${i}`}>
+        <span class="bf-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+        <span class="bf-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><use href={`#i-${iconFor(step, i)}`} /></svg>
+        </span>
+        <span class="bf-text">{step.texto}</span>
+        {step.tech && <span class="bf-tech">{step.tech}</span>}
+        {i < steps.length - 1 && <span class="bf-link" aria-hidden="true"><i /></span>}
+      </li>
+    ))}
+  </ol>
+</figure>
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const flows = document.querySelectorAll<HTMLElement>('[data-flow]');
+  if (reduce) flows.forEach((f) => f.classList.add('is-in'));
+  else {
+    flows.forEach((f) => f.classList.add('is-pending'));
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) {
+        const el = e.target as HTMLElement;
+        el.classList.remove('is-pending');
+        el.classList.add('is-in');
+        io.unobserve(el);
+      }
+    }, { rootMargin: '0px 0px -12% 0px' });
+    flows.forEach((f) => io.observe(f));
+  }
+</script>

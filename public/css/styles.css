@@ -1676,3 +1676,166 @@ html:not(.js) .metrics-body, html:not(.js) .metrics-state { display: none; }
 .site-metrics .barchart-table { margin-top: 4px; }
 /* La tabla va debajo del eje, alineada con la tarjeta */
 .site-metrics .barchart-table { display: block; margin-top: 34px; }
+
+/* ==========================================================================
+   BusinessFlow: flujo del caso generado desde data/cv.*.json
+   ========================================================================== */
+.bf {
+  margin: 0;
+  padding: clamp(16px, 2.2vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background-color: var(--surface);
+  background-image: radial-gradient(var(--bg-dot) 1.2px, transparent 1.4px);
+  background-size: 20px 20px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.bf-track {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: bf;
+}
+.bf-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  opacity: 1;
+  transform: none;
+  transition: opacity .45s ease-out, transform .45s ease-out;
+  transition-delay: calc(var(--i) * 70ms);
+}
+.bf.is-pending .bf-step { opacity: 0; transform: translateY(10px); }
+.bf.is-in .bf-step { opacity: 1; transform: none; }
+.bf-step--tech { border-color: var(--accent); }
+.bf-num {
+  position: absolute;
+  top: 10px; right: 12px;
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+.bf-icon {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.bf-icon svg { width: 18px; height: 18px; }
+.bf-text { font-size: var(--fs-sm); font-weight: 650; line-height: 1.3; padding-right: 24px; }
+.bf-tech { color: var(--muted); font-size: .8125rem; }
+.bf-link {
+  position: absolute;
+  left: 50%; bottom: -11px;
+  width: 1px; height: 10px;
+  background: var(--accent);
+  opacity: .5;
+}
+.bf-link i {
+  position: absolute;
+  left: 50%; top: 0;
+  width: 5px; height: 5px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+}
+.bf.is-in .bf-link i { animation: bf-pulse 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * 260ms + 500ms); }
+@keyframes bf-pulse {
+  0% { transform: translateY(0); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(10px); opacity: 0; }
+}
+@media (min-width: 860px) {
+  .bf-track {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 26px;
+    align-items: stretch;
+  }
+  .bf-step {
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 8px;
+    padding: 16px 16px 18px;
+  }
+  .bf-icon { grid-row: auto; margin-bottom: 2px; }
+  .bf-text { padding-right: 0; }
+  .bf-link {
+    left: auto; top: 34px; bottom: auto;
+    right: -21px;
+    width: 16px; height: 1px;
+    opacity: .45;
+  }
+  .bf-link::after {
+    content: ""; position: absolute; right: 0; top: 50%;
+    width: 0; height: 0; margin-top: -4px;
+    border-left: 5px solid var(--accent);
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+    border-radius: 0;
+    background: none;
+  }
+  .bf-link i { left: 0; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0; }
+  .bf.is-in .bf-link i { animation-name: bf-slide; }
+}
+@keyframes bf-slide {
+  0% { transform: translateX(0); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateX(12px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bf-step { transition: none; opacity: 1; transform: none; }
+  .bf-link i { display: none; }
+}
+
+/* ==========================================================================
+   HotelControlRoom: simulación ilustrativa del caso
+   ========================================================================== */
+.cr {
+  margin-top: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+  padding: clamp(18px, 2.4vw, 30px);
+  border: 1px solid var(--accent);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.cr-head h2 { font-size: clamp(1.4rem, 1.2rem + 1vw, 2rem); font-weight: 800; letter-spacing: -0.01em; }
+.cr-intro { margin-top: 8px; max-width: 62ch; color: var(--muted); font-size: var(--fs-sm); }
+.cr-grid { margin-top: 22px; display: grid; gap: 20px; }
+@media (min-width: 880px) { .cr-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: start; } }
+.cr-state { display: grid; gap: 1px; border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; background: var(--line); }
+.cr-stat { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 14px; background: var(--surface-2); }
+.cr-stat strong { font-family: var(--font-display); font-size: var(--fs-sm); font-weight: 700; }
+.cr-label { color: var(--muted); font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.cr-actions { display: flex; flex-wrap: wrap; gap: 8px; align-content: start; }
+.cr-log { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.cr-log ol { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: var(--fs-sm); color: var(--muted); }
+.cr-log li.is-error { color: var(--event); font-weight: 600; }
+.cr-empty { list-style: none; margin-left: -18px; }
+
+/* Refinamiento: elevación al pasar el cursor y acento superior */
+@media (hover: hover) {
+  .bf-step { transition: opacity .45s ease-out, transform .45s ease-out, border-color .2s ease, box-shadow .2s ease; }
+  .bf-step:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 8px 20px -12px rgba(0,0,0,.35); }
+  .bf.is-in .bf-step:hover { transform: translateY(-2px); }
+}
+.bf-step--tech { position: relative; overflow: hidden; }
+.bf-step--tech::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 2px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+}
+.cr-stat strong { font-variant-numeric: tabular-nums; }

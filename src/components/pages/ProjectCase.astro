@@ -9,6 +9,8 @@ import Footer from '../site/Footer.astro';
 import Icon from '../Icon.astro';
 import TechChips from '../TechChips.astro';
 import BarChart from '../BarChart.astro';
+import BusinessFlow from '../diagrams/BusinessFlow.astro';
+import HotelControlRoom from '../diagrams/HotelControlRoom.astro';
 import { getCV, type Lang } from '../../lib/cv';
 import { useUI, routes, projectPath } from '../../i18n/ui';
 import { techChips } from '../../lib/techchips';
@@ -50,15 +52,7 @@ const estado = p.estado === 'personal' ? t.statusPersonal : t.statusAcademic;
       {p.caso && (
         <section class="case-flow" aria-labelledby="case-flow-title">
           <h2 id="case-flow-title">{cp.flow}</h2>
-          <ol class="flowline">
-            {p.caso.flujo.map((n, i) => (
-              <li class="flowline-step">
-                <span class="flowline-num" aria-hidden="true">{i + 1}</span>
-                <span class="flowline-text">{n.texto}</span>
-                {n.tech && <span class="flowline-tech">{n.tech}</span>}
-              </li>
-            ))}
-          </ol>
+          <BusinessFlow steps={p.caso.flujo} />
           {p.caso.flujoNota && <p class="case-flow-note">{p.caso.flujoNota}</p>}
         </section>
       )}
@@ -116,6 +110,8 @@ const estado = p.estado === 'personal' ? t.statusPersonal : t.statusAcademic;
           )}
         </aside>
       </div>
+
+      {p.id === 'hotel-pms' && <HotelControlRoom lang={lang} />}
 
       {p.panel && (
         <section class="case-panel" aria-labelledby="case-panel-title">

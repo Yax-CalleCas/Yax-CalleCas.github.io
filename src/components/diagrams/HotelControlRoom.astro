@@ -1,0 +1,163 @@
+---
+/** Sala de control: simulación ilustrativa de la máquina de estados del Hotel PMS. */
+import type { Lang } from '../../lib/cv';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const copy = lang === 'es'
+  ? {
+      kicker: 'Simulación · datos ficticios',
+      title: 'Sala de control',
+      intro: 'Las mismas reglas del backend, sin servidor: intenta sobrevender o pagar de más y mira cómo responde el sistema.',
+      room: 'Habitación 101', booking: 'Reserva', balance: 'Saldo del folio',
+      free: 'DISPONIBLE', busy: 'OCUPADA', clean: 'LIMPIEZA',
+      none: 'sin reserva', pending: 'PENDIENTE', verifying: 'EN VERIFICACIÓN',
+      confirmed: 'CONFIRMADA', inProgress: 'EN CURSO', done: 'COMPLETADA',
+      reserve: 'Reservar', pay: 'Pagar 50 %', saldo: 'Cobrar saldo', approve: 'Aprobar pago (recepción)',
+      overbook: 'Intentar sobreventa', checkin: 'Check-in', checkout: 'Check-out', reset: 'Reiniciar',
+      verify: 'Housekeeping verifica',
+      log: 'Registro de invariantes', empty: '—',
+      price: 'S/ 480', deposit: 'S/ 240',
+    }
+  : {
+      kicker: 'Simulation · fictional data',
+      title: 'Control room',
+      intro: 'The same backend rules, no server: try overbooking or overpaying and watch the system respond.',
+      room: 'Room 101', booking: 'Booking', balance: 'Folio balance',
+      free: 'AVAILABLE', busy: 'OCCUPIED', clean: 'CLEANING',
+      none: 'no booking', pending: 'PENDING', verifying: 'VERIFYING',
+      confirmed: 'CONFIRMED', inProgress: 'IN PROGRESS', done: 'COMPLETED',
+      reserve: 'Book', pay: 'Pay 50%', saldo: 'Collect balance', approve: 'Approve payment (front desk)',
+      overbook: 'Try overbooking', checkin: 'Check-in', checkout: 'Check-out', reset: 'Reset',
+      verify: 'Housekeeping verifies',
+      log: 'Invariant log', empty: '—',
+      price: 'S/ 480', deposit: 'S/ 240',
+    };
+---
+<div class="cr" data-cr data-lang={lang}>
+  <div class="cr-head">
+    <p class="pj-kind">{copy.kicker}</p>
+    <h2>{copy.title}</h2>
+    <p class="cr-intro">{copy.intro}</p>
+  </div>
+
+  <div class="cr-grid">
+    <div class="cr-state" aria-live="polite">
+      <div class="cr-stat">
+        <span class="cr-label">{copy.room}</span>
+        <strong data-cr-room>{copy.free}</strong>
+      </div>
+      <div class="cr-stat">
+        <span class="cr-label">{copy.booking}</span>
+        <strong data-cr-booking>{copy.none}</strong>
+      </div>
+      <div class="cr-stat">
+        <span class="cr-label">{copy.balance}</span>
+        <strong data-cr-balance>S/ 0.00</strong>
+      </div>
+    </div>
+
+    <div class="cr-actions">
+      <button type="button" class="btn btn-primary btn-sm" data-cr-act="reserve">{copy.reserve}</button>
+      <button type="button" class="btn btn-sm" data-cr-act="pay">{copy.pay}</button>
+      <button type="button" class="btn btn-sm" data-cr-act="saldo">{copy.saldo}</button>
+      <button type="button" class="btn btn-sm" data-cr-act="approve">{copy.approve}</button>
+      <button type="button" class="btn btn-sm" data-cr-act="overbook">{copy.overbook}</button>
+      <button type="button" class="btn btn-sm" data-cr-act="checkin">{copy.checkin}</button>
+      <button type="button" class="btn btn-sm" data-cr-act="checkout">{copy.checkout}</button>
+      <button type="button" class="btn btn-sm" data-cr-act="verify">{copy.verify}</button>
+      <button type="button" class="btn btn-sm" data-cr-act="reset">{copy.reset}</button>
+    </div>
+  </div>
+
+  <div class="cr-log">
+    <span class="cr-label">{copy.log}</span>
+    <ol data-cr-log><li class="cr-empty">{copy.empty}</li></ol>
+  </div>
+</div>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-cr]');
+  if (root) {
+    const es = root.dataset.lang !== 'en';
+    const txt = es
+      ? { free: 'DISPONIBLE', busy: 'OCUPADA', clean: 'LIMPIEZA', none: 'sin reserva', pending: 'PENDIENTE', verifying: 'EN VERIFICACIÓN', confirmed: 'CONFIRMADA', inProgress: 'EN CURSO', done: 'COMPLETADA', overbooking: 'Rechazado: la habitación ya tiene una reserva activa en esas fechas (restricción EXCLUDE de PostgreSQL).', overpay: 'Rechazado: MONTO_EXCEDE_SALDO. No puedes pagar más que el saldo pendiente.', saldo: 'Rechazado: SALDO_PENDIENTE. Cobra el saldo antes del check-out.', order: 'Orden inválida: primero corresponde el paso anterior.', okReserve: 'Reserva creada: PENDIENTE, bloquea inventario 30 min.', okPay: 'Pago registrado en revisión: el importe queda reservado del saldo.', okSaldo: 'Saldo cobrado: el folio queda en cero.', okApprove: 'Pago aprobado: la reserva pasa a CONFIRMADA.', okCheckin: 'Check-in: habitación OCUPADA y reserva EN CURSO.', okCheckout: 'Check-out: saldo cero, habitación a LIMPIEZA y reserva COMPLETADA.', okVerify: 'Housekeeping verificó: habitación DISPONIBLE otra vez.' }
+      : { free: 'AVAILABLE', busy: 'OCCUPIED', clean: 'CLEANING', none: 'no booking', pending: 'PENDING', verifying: 'VERIFYING', confirmed: 'CONFIRMED', inProgress: 'IN PROGRESS', done: 'COMPLETED', overbooking: 'Rejected: the room already has an active booking for those dates (PostgreSQL EXCLUDE constraint).', overpay: 'Rejected: MONTO_EXCEEDS_BALANCE. You cannot pay more than the pending balance.', saldo: 'Rejected: PENDING_BALANCE. Collect the balance before check-out.', order: 'Invalid order: the previous step comes first.', okReserve: 'Booking created: PENDING, holds inventory for 30 minutes.', okPay: 'Payment recorded as verifying: the amount reserves part of the balance.', okSaldo: 'Balance collected: the folio is at zero.', okApprove: 'Payment approved: the booking becomes CONFIRMED.', okCheckin: 'Check-in: room OCCUPIED and booking IN PROGRESS.', okCheckout: 'Check-out: zero balance, room to CLEANING and booking COMPLETED.', okVerify: 'Housekeeping verified: the room is AVAILABLE again.' };
+
+    let state = { room: 'free', booking: 'none', paid: 0, charges: 0 };
+    const room = root.querySelector('[data-cr-room]')!;
+    const booking = root.querySelector('[data-cr-booking]')!;
+    const balance = root.querySelector('[data-cr-balance]')!;
+    const log = root.querySelector('[data-cr-log]')!;
+
+    const money = (n: number) => `S/ ${n.toFixed(2)}`;
+    const label = (k: string) => (txt as any)[k] ?? k;
+
+    function render() {
+      room.textContent = label(state.room);
+      booking.textContent = label(state.booking);
+      balance.textContent = money(Math.max(0, state.charges - state.paid));
+    }
+    function note(msg: string, bad = false) {
+      const empty = log.querySelector('.cr-empty');
+      if (empty) empty.remove();
+      const li = document.createElement('li');
+      li.textContent = msg;
+      if (bad) li.className = 'is-error';
+      log.prepend(li);
+      while (log.children.length > 5) log.lastElementChild!.remove();
+    }
+    function act(a: string) {
+      if (a === 'reset') {
+        state = { room: 'free', booking: 'none', paid: 0, charges: 0 };
+        log.innerHTML = `<li class="cr-empty">${es ? '—' : '—'}</li>`;
+        render(); return;
+      }
+      if (a === 'reserve') {
+        if (state.booking !== 'none' && state.booking !== 'done') return note(txt.overbooking, true);
+        state.booking = 'pending'; state.charges = 480; state.paid = 0;
+        return note(txt.okReserve), render();
+      }
+      if (a === 'overbook') {
+        if (state.booking === 'none' || state.booking === 'done') return note(txt.order, true);
+        return note(txt.overbooking, true);
+      }
+      if (a === 'pay') {
+        if (state.booking !== 'pending') return note(txt.order, true);
+        if (state.paid > 0) return note(txt.overpay, true);
+        state.paid = 240; state.booking = 'verifying';
+        return note(txt.okPay), render();
+      }
+      if (a === 'saldo') {
+        if (state.booking !== 'inProgress' && state.booking !== 'confirmed') return note(txt.order, true);
+        if (state.paid >= state.charges) return note(txt.overpay, true);
+        state.paid = state.charges;
+        return note(txt.okSaldo), render();
+      }
+      if (a === 'approve') {
+        if (state.booking !== 'verifying') return note(txt.order, true);
+        state.booking = 'confirmed';
+        return note(txt.okApprove), render();
+      }
+      if (a === 'checkin') {
+        if (state.booking !== 'confirmed') return note(txt.order, true);
+        state.booking = 'inProgress'; state.room = 'busy';
+        return note(txt.okCheckin), render();
+      }
+      if (a === 'checkout') {
+        if (state.booking !== 'inProgress') return note(txt.order, true);
+        if (state.charges > state.paid) return note(txt.saldo, true);
+        state.booking = 'done'; state.room = 'clean'; state.paid = 0;
+        return note(txt.okCheckout), render();
+      }
+      if (a === 'verify') {
+        if (state.room !== 'clean') return note(txt.order, true);
+        state.room = 'free';
+        return note(txt.okVerify), render();
+      }
+    }
+    root.querySelectorAll<HTMLElement>('[data-cr-act]').forEach((b) => {
+      b.addEventListener('click', () => act(b.dataset.crAct!));
+    });
+    render();
+  }
+</script>
