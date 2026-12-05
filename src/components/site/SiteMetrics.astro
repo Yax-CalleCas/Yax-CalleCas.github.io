@@ -136,25 +136,27 @@ const updated = stats.updated ? fmtDate(stats.updated) : null;
 <!-- Live visits config & script: only if token is available -->
 {liveConfig ? (
   <>
-    <script type="application/json" id="visits-live-config" set:html={JSON.stringify({
-      endpoint: liveConfig.base + '/stats/total',
-      token: liveConfig.token,
-      locale,
-      // Traducciones usadas por live-visits.js (mismo orden que metricsPanel)
-      liveUpdating: m.liveUpdating,
-      liveOk: m.liveOk,
-      liveUpdated: m.liveUpdated,
-      liveOffline: m.liveOffline,
-      liveUnavailable: m.liveUnavailable,
-      unit: m.unit,
-      initial: {
-        total: stats.total || 0,
-        last30: last30,
-        pctEs: pctEs !== null ? pctEs : 0,
-        days: stats.days.map((d: any) => ({ date: d.date, count: d.count })),
-        firstDay: stats.firstDay,
-      },
-    }).replace(/</g, '\u003c')} />
+    <script type="application/json" id="visits-live-config">
+      {JSON.stringify({
+        endpoint: liveConfig.base + '/stats/total',
+        token: liveConfig.token,
+        locale,
+        // Traducciones usadas por live-visits.js (mismo orden que metricsPanel)
+        liveUpdating: m.liveUpdating,
+        liveOk: m.liveOk,
+        liveUpdated: m.liveUpdated,
+        liveOffline: m.liveOffline,
+        liveUnavailable: m.liveUnavailable,
+        unit: m.unit,
+        initial: {
+          total: stats.total || 0,
+          last30: last30,
+          pctEs: pctEs !== null ? pctEs : 0,
+          days: stats.days.map((d: any) => ({ date: d.date, count: d.count })),
+          firstDay: stats.firstDay,
+        },
+      }).replace(/</g, '\u003c')}
+    </script>
     <script is:inline src="/js/live-visits.js" defer></script>
   </>
 ) : null}
